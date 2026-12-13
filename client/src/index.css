@@ -1,0 +1,67 @@
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('./fonts/NotoNaskhArabic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('./fonts/NotoNaskhArabic-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --green-primary: #2e7d5b;
+  --green-dark: #1a5c40;
+  --teal-text: #1a3a2a;
+  --border-color: #999;
+  --bg-white: #ffffff;
+  --stamp-border: #2e7d5b;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+  background: #e8e8e8;
+  color: var(--teal-text);
+  line-height: 1.5;
+}
+
+/* Top bar above, page below (never side by side), each as wide as the screen allows. */
+#root {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#root > * {
+  min-width: 0;
+}
+
+/* Nothing may make the page wider than the screen (phones scroll sideways otherwise). */
+html, body {
+  overflow-x: hidden;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  #root {
+    padding: 0;
+  }
+}

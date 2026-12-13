@@ -1,0 +1,47 @@
+# ZakiPay: files that must never be committed.
+
+# Settings and secrets (keep only the examples)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets*.json
+.claude/settings.local.json
+.npmrc
+
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.local
+
+# Logs (app runner, npm)
+logs/
+*.log
+npm-debug.log*
+
+# Backups and database dumps (contain real customer data on the office PC)
+backups/
+*Backups/
+*.archive
+*.archive.gz
+*.bson
+dump/
+
+# Local test output
+print-check/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.sw?

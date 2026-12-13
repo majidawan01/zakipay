@@ -1,0 +1,19 @@
+{
+  "name": "zakipay",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ZakiPay hawala receipt app: Express API + React client, one process in production.",
+  "scripts": {
+    "install:all": "npm ci --prefix server && npm ci --prefix client",
+    "build:all": "npm run build --prefix client",
+    "start": "node server/src/production.js",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "test:server": "npm test --prefix server",
+    "test:client": "npm test --prefix client",
+    "lint:client": "npm run lint --prefix client"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

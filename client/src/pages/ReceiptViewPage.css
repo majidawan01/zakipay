@@ -1,0 +1,277 @@
+.receipt-view-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+@media screen and (max-width: 600px) {
+  .receipt-view-page {
+    padding: 12px 0;
+  }
+}
+
+.receipt-view-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  justify-content: center;
+}
+
+.btn-new-receipt {
+  background: #e0e0e0;
+  color: var(--teal-text);
+  text-decoration: none;
+  font-family: 'Noto Naskh Arabic', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 8px 32px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-new-receipt:hover {
+  background: #ccc;
+}
+
+.not-found-page {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--teal-text);
+}
+
+.not-found-page h2 {
+  font-size: 24px;
+  color: var(--green-primary);
+  margin-bottom: 8px;
+}
+
+.not-found-page p {
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.btn-back-home {
+  display: inline-block;
+  background: var(--green-primary);
+  color: white;
+  text-decoration: none;
+  font-family: 'Noto Naskh Arabic', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 8px 32px;
+  border-radius: 6px;
+}
+
+.btn-back-home:hover {
+  background: var(--green-dark);
+}
+
+.loading-page {
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 18px;
+  color: var(--teal-text);
+}
+
+/* Void button */
+.btn-void {
+  background: #c0392b;
+  color: white;
+  font-family: 'Noto Naskh Arabic', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 8px 32px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-void:hover {
+  background: #a93226;
+}
+
+/* Reissue button */
+.btn-reissue {
+  background: #2980b9;
+  color: white;
+  text-decoration: none;
+  font-family: 'Noto Naskh Arabic', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 8px 32px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-reissue:hover {
+  background: #2471a3;
+}
+
+/* Void info panel */
+.void-info {
+  max-width: 500px;
+  margin: 12px auto 0;
+  background: #fdf2f2;
+  border: 1.5px solid #c0392b;
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+
+.void-info-badge {
+  background: #c0392b;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 2px 14px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.void-info-row {
+  font-size: 14px;
+  color: var(--teal-text);
+  margin-bottom: 4px;
+}
+
+.void-info-label {
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.void-link {
+  color: #2980b9;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.void-link:hover {
+  text-decoration: underline;
+}
+
+/* Replaces info */
+.replaces-info {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--teal-text);
+  background: #eaf2fa;
+  border: 1.5px solid #2980b9;
+  border-radius: 6px;
+  padding: 8px 16px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Void dialog overlay */
+.void-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.void-dialog {
+  background: white;
+  border-radius: 10px;
+  padding: 24px;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.void-dialog-title {
+  font-size: 20px;
+  color: #c0392b;
+  margin: 0 0 8px;
+}
+
+.void-dialog-desc {
+  font-size: 14px;
+  color: var(--teal-text);
+  margin-bottom: 12px;
+}
+
+.void-dialog-input {
+  width: 100%;
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
+  padding: 8px;
+  font-family: 'Noto Naskh Arabic', sans-serif;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.void-dialog-input:focus {
+  border-color: #c0392b;
+}
+
+.void-dialog-error {
+  color: #c0392b;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.void-dialog-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  justify-content: flex-start;
+}
+
+.btn-cancel {
+  background: #e0e0e0;
+  color: var(--teal-text);
+  font-family: 'Noto Naskh Arabic', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-cancel:hover {
+  background: #ccc;
+}
+
+.btn-confirm-void {
+  background: #c0392b;
+  color: white;
+  font-family: 'Noto Naskh Arabic', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-confirm-void:hover {
+  background: #a93226;
+}
+
+.btn-confirm-void:disabled,
+.btn-cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .receipt-view-page {
+    padding: 0;
+  }
+}

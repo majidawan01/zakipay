@@ -1,0 +1,28 @@
+# Render Blueprint for the ONLINE DEMO ONLY (fake data). Not for real use: see docs/DEPLOY_DEMO.md.
+# Render reads this file when you create a "Blueprint" from the GitHub repository.
+services:
+  - type: web
+    name: zakipay-demo
+    runtime: node
+    plan: free
+    region: frankfurt            # closest Render region to Afghanistan
+    branch: main
+    # Server: production libraries only. Client: full install (Vite is needed to build), then build.
+    buildCommand: npm ci --prefix server --omit=dev && npm ci --prefix client && npm run build:all
+    # One process serves the built client and the API (server/src/production.js).
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"              # Node.js LTS
+      - key: DEMO_MODE
+        value: "true"            # banner on every page; database name must contain "demo"
+      - key: COOKIE_SECURE
+        value: "true"            # Render serves https
+      - key: TRUST_PROXY
+        value: "true"            # exactly one proxy (Render) in front of the app
+      - key: MONGODB_URI         # Atlas connection string ending in /zakipay_demo?...  (secret: you paste it)
+        sync: false
+      - key: JWT_SECRET          # long random value you generate (secret: you paste it)
+        sync: false
+      # PORT is set by Render automatically. ALLOWED_ORIGINS stays unset (same origin only).

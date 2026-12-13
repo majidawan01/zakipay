@@ -1,0 +1,39 @@
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 8px 12px;
+  background: repeating-linear-gradient(-45deg, #b71c1c, #b71c1c 14px, #c62828 14px, #c62828 28px);
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.4;
+  border-bottom: 3px solid #ffd54f;
+}
+
+/* Each line may wrap on narrow phones instead of being cut off. */
+.demo-banner-ps,
+.demo-banner-en {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.demo-banner-ps {
+  font-family: 'Noto Naskh Arabic', sans-serif;
+  font-size: 16px;
+}
+
+.demo-banner-en {
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+}
+
+@media print {
+  .demo-banner {
+    display: none !important;
+  }
+}

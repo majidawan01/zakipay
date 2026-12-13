@@ -1,0 +1,46 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "zakipay-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "client"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "zakipay-server-e2e",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--input-type=module",
+        "-e",
+        "process.env.MONGODB_URI='mongodb://127.0.0.1:27017/zakipay_e2e_test?replicaSet=rs0'; process.env.PORT='4000'; process.env.ALLOWED_ORIGINS='http://localhost:5173'; process.env.COOKIE_SECURE='false'; process.env.JWT_SECRET=(await import('crypto')).randomBytes(32).toString('hex'); await import('./server/src/index.js');"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "zakipay-prod-e2e",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--input-type=module",
+        "-e",
+        "process.env.MONGODB_URI='mongodb://127.0.0.1:27017/zakipay_e2e_test?replicaSet=rs0'; process.env.PORT='4100'; process.env.ALLOWED_ORIGINS=''; process.env.COOKIE_SECURE='false'; process.env.JWT_SECRET=(await import('crypto')).randomBytes(32).toString('hex'); await import('./server/src/production.js');"
+      ],
+      "port": 4100
+    },
+    {
+      "name": "zakipay-demo-e2e",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--input-type=module",
+        "-e",
+        "process.env.MONGODB_URI='mongodb://127.0.0.1:27017/zakipay_demo_e2e_test?replicaSet=rs0'; process.env.PORT='4300'; process.env.ALLOWED_ORIGINS=''; process.env.COOKIE_SECURE='true'; process.env.TRUST_PROXY='true'; process.env.DEMO_MODE='true'; process.env.JWT_SECRET=(await import('crypto')).randomBytes(32).toString('hex'); await import('./server/src/production.js');"
+      ],
+      "port": 4300
+    }
+  ]
+}
