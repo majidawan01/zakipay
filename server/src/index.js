@@ -5,8 +5,11 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// Always read server/.env, whatever folder the process was started from (npm script, Scheduled Task).
-dotenv.config({ path: path.join(serverDir, '.env'), quiet: true });
+// Read server/.env, whatever folder the process was started from (npm script, Scheduled Task).
+// NO_ENV_FILE=true skips it, so a run uses ONLY the environment variables set for it
+// (for example a local demo, which must not pick up the office settings in server/.env).
+const useEnvFile = process.env.NO_ENV_FILE !== 'true';
+if (useEnvFile) dotenv.config({ path: path.join(serverDir, '.env'), quiet: true });
 
 const { loadConfig, ConfigError } = await import('./config.js');
 const { createApp } = await import('./app.js');
@@ -17,7 +20,8 @@ try {
   config = loadConfig();
 } catch (err) {
   if (err instanceof ConfigError) {
-    console.error(`\nZakiPay will not start. Fix server/.env first.\n${err.message}\n`);
+    const where = useEnvFile ? 'server/.env' : 'the environment variables of this run (NO_ENV_FILE=true)';
+    console.error(`\nZakiPay will not start. Fix ${where} first.\n${err.message}\n`);
     process.exit(1);
   }
   throw err;
@@ -55,6 +59,7 @@ function localAddresses(port) {
 
 const server = app.listen(config.port, config.host, () => {
   console.log(`ZakiPay ${config.production ? 'production' : 'development'} server listening on ${config.host}:${config.port}`);
+  if (!useEnvFile) console.log('NO_ENV_FILE=true: server/.env was not read; only this run\'s environment variables are used.');
   if (config.demoMode) console.log('DEMO MODE: fake data only (banner shown on every page).');
   if (config.trustProxy) console.log(`Trusting ${config.trustProxy} proxy hop(s) for client address and https.`);
   if (config.production) {

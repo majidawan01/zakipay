@@ -41,6 +41,16 @@
         "process.env.MONGODB_URI='mongodb://127.0.0.1:27017/zakipay_demo_e2e_test?replicaSet=rs0'; process.env.PORT='4300'; process.env.ALLOWED_ORIGINS=''; process.env.COOKIE_SECURE='true'; process.env.TRUST_PROXY='true'; process.env.DEMO_MODE='true'; process.env.JWT_SECRET=(await import('crypto')).randomBytes(32).toString('hex'); await import('./server/src/production.js');"
       ],
       "port": 4300
+    },
+    {
+      "name": "zakipay-demo-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--input-type=module",
+        "-e",
+        "for (const k of ['ALLOWED_ORIGINS','TRUST_PROXY']) delete process.env[k]; process.env.NO_ENV_FILE='true'; process.env.DEMO_MODE='true'; process.env.MONGODB_URI='mongodb://127.0.0.1:27017/zakipay_demo?replicaSet=rs0'; process.env.COOKIE_SECURE='false'; process.env.PORT='4500'; process.env.JWT_SECRET=(await import('crypto')).randomBytes(32).toString('hex'); await import('./server/src/production.js');"
+      ],
+      "port": 4500
     }
   ]
 }

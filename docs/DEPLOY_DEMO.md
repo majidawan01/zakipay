@@ -221,7 +221,45 @@ Copy, adjust the address, and send (English, simple, easy to translate):
 >
 > Thank you.
 
-## 8. When the demo is no longer needed
+## 8. Try the demo on your own PC first (optional)
+
+Uses a local database `zakipay_demo` on this PC's MongoDB and **environment variables only**.
+`NO_ENV_FILE=true` makes the server ignore `server/.env`, so none of the office settings (real database,
+real `JWT_SECRET`, `ALLOWED_ORIGINS`) are used. Open http://localhost:4500 after starting.
+
+Start (in its own PowerShell window; it runs until you press Ctrl+C or close the window):
+
+```powershell
+cd E:\ZakiPay
+Remove-Item Env:ALLOWED_ORIGINS, Env:TRUST_PROXY -ErrorAction SilentlyContinue
+$env:NO_ENV_FILE = 'true'
+$env:DEMO_MODE = 'true'
+$env:MONGODB_URI = 'mongodb://127.0.0.1:27017/zakipay_demo?replicaSet=rs0'
+$env:COOKIE_SECURE = 'false'
+$env:PORT = '4500'
+$env:JWT_SECRET = node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+npm start
+```
+
+Stop from any PowerShell window:
+
+```powershell
+cd E:\ZakiPay
+Get-NetTCPConnection -LocalPort 4500 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+```
+
+Reset the demo data (new fake receipts and new passwords, printed once):
+
+```powershell
+cd E:\ZakiPay
+$env:MONGODB_URI = 'mongodb://127.0.0.1:27017/zakipay_demo?replicaSet=rs0'
+npm run reset:demo --prefix server -- --yes
+$env:DEMO_MODE = 'true'
+npm run seed:demo --prefix server
+Remove-Item Env:MONGODB_URI, Env:DEMO_MODE
+```
+
+## 9. When the demo is no longer needed
 
 Render: service > Settings > **Delete Web Service**. Atlas: **Terminate** the cluster and delete the
 project. Remove the three demo logins and the database password from your password manager.
