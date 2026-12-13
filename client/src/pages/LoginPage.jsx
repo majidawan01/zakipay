@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { BrandMark } from '../components/AppShell';
+import Icon from '../components/Icon';
+import ps from '../i18n/ps';
 import './LoginPage.css';
 
 export default function LoginPage() {
@@ -19,7 +22,7 @@ export default function LoginPage() {
     try {
       await login(username, password);
     } catch (err) {
-      setError(err.error || 'تېروتنه وشوه');
+      setError(err.error || (err.status ? ps.common.error : ps.common.networkError));
     } finally {
       setSubmitting(false);
     }
@@ -28,15 +31,24 @@ export default function LoginPage() {
   return (
     <div className="login-page" dir="rtl" lang="ps">
       <div className="login-card">
-        <div className="login-logo">
-          <span className="login-logo-text">ZakiPay</span>
-        </div>
-        <h1 className="login-title">ننوتل</h1>
-        <form onSubmit={handleSubmit}>
-          {error && <div className="login-error">{error}</div>}
-          <div className="login-field">
-            <label>د کارونکي نوم</label>
+        <div className="login-logo"><BrandMark size={44} /></div>
+        <h1 className="login-title">{ps.pages.login.title}</h1>
+        <p className="login-description">{ps.pages.login.description}</p>
+
+        <form onSubmit={handleSubmit} noValidate={false}>
+          <div className="login-error-area" aria-live="assertive">
+            {error && (
+              <div className="alert alert-error" role="alert">
+                <Icon name="alert" size={18} />
+                <span>{error}</span>
+              </div>
+            )}
+          </div>
+          <div className="ui-field">
+            <label className="field-label-ui" htmlFor="login-username">{ps.login.username}</label>
             <input
+              id="login-username"
+              className="input"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -45,9 +57,11 @@ export default function LoginPage() {
               required
             />
           </div>
-          <div className="login-field">
-            <label>پټنوم</label>
+          <div className="ui-field">
+            <label className="field-label-ui" htmlFor="login-password">{ps.login.password}</label>
             <input
+              id="login-password"
+              className="input"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -56,8 +70,8 @@ export default function LoginPage() {
               required
             />
           </div>
-          <button type="submit" className="login-btn" disabled={submitting}>
-            {submitting ? 'صبر وکړئ...' : 'ننوتل'}
+          <button type="submit" className="ui-btn ui-btn-primary ui-btn-block login-submit" disabled={submitting}>
+            {submitting ? ps.common.wait : ps.login.submit}
           </button>
         </form>
       </div>

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import './DemoBanner.css';
@@ -14,10 +15,33 @@ export default function DemoBanner() {
     staleTime: Infinity,
     retry: false,
   });
-  if (!data?.demo) return null;
+  const ref = useRef(null);
+  const demo = !!data?.demo;
+
+  // Tell the layout how tall the banner is, so the drawer and toasts start just below it.
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = ref.current;
+    if (!demo || !el) {
+      root.style.setProperty('--demo-banner-h', '0px');
+      return undefined;
+    }
+    const update = () => root.style.setProperty('--demo-banner-h', `${el.offsetHeight}px`);
+    update();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.setProperty('--demo-banner-h', '0px');
+    };
+  }, [demo]);
+
+  if (!demo) return null;
 
   return (
-    <div className="demo-banner no-print" role="alert" data-testid="demo-banner">
+    <div ref={ref} className="demo-banner no-print" role="alert" data-testid="demo-banner">
       <span className="demo-banner-ps" dir="rtl" lang="ps">{DEMO_TEXT_PS}</span>
       <span className="demo-banner-en" dir="ltr" lang="en">{DEMO_TEXT_EN}</span>
     </div>

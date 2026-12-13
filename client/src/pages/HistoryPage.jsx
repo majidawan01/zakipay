@@ -1,26 +1,28 @@
-import { useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { api } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import { fromMinor } from '../lib/money';
+import { isValidYmd } from '../lib/dateInput';
+import DateInput from '../components/DateInput';
+import Icon from '../components/Icon';
+import ps from '../i18n/ps';
 import './HistoryPage.css';
 
-const CURRENCIES = [
-  { value: '', label: 'ټول' },
-  { value: 'AFN', label: 'افغانی' },
-  { value: 'USD', label: 'ډالر' },
-  { value: 'PKR', label: 'روپۍ' },
-];
+const t = ps.history;
+const CURRENCY_CODES = ['AFN', 'USD', 'PKR'];
 
-const STATUSES = [
-  { value: '', label: 'ټول' },
-  { value: 'issued', label: 'صادر شوی' },
-  { value: 'voided', label: 'باطل شوی' },
-];
+export function StatusPill({ status }) {
+  return status === 'voided'
+    ? <span className="pill pill-voided">{ps.status.voided}</span>
+    : <span className="pill pill-issued">{ps.status.issued}</span>;
+}
 
 export default function HistoryPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const isAdmin = user?.role === 'admin';
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const [from, setFrom] = useState('');
@@ -29,243 +31,187 @@ export default function HistoryPage() {
   const [status, setStatus] = useState('');
   const [userId, setUserId] = useState('');
 
-  const filterParams = useCallback(() => {
-    const p = { page, pageSize: 20 };
-    if (q) p.q = q;
-    if (from) p.from = from;
-    if (to) p.to = to;
-    if (currency) p.currency = currency;
-    if (status) p.status = status;
-    if (user?.role === 'admin' && userId) p.userId = userId;
-    return p;
-  }, [page, q, from, to, currency, status, userId, user]);
+  // A date filter is used only once it is a complete, real YYYY-MM-DD date.
+  const fromOk = !from || isValidYmd(from);
+  const toOk = !to || isValidYmd(to);
 
-  const summaryParams = useCallback(() => {
-    const p = {};
-    if (q) p.q = q;
-    if (from) p.from = from;
-    if (to) p.to = to;
-    if (currency) p.currency = currency;
-    if (status) p.status = status;
-    if (user?.role === 'admin' && userId) p.userId = userId;
-    return p;
-  }, [q, from, to, currency, status, userId, user]);
+  const filters = {};
+  if (q) filters.q = q;
+  if (from && fromOk) filters.from = from;
+  if (to && toOk) filters.to = to;
+  if (currency) filters.currency = currency;
+  if (status) filters.status = status;
+  if (isAdmin && userId) filters.userId = userId;
+  const listParams = { page, pageSize: 20, ...filters };
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['receipts', filterParams()],
-    queryFn: () => api.listReceipts(filterParams()),
-    keepPreviousData: true,
+    queryKey: ['receipts', listParams],
+    queryFn: () => api.listReceipts(listParams),
+    placeholderData: keepPreviousData,
   });
 
   const { data: summary } = useQuery({
-    queryKey: ['receiptSummary', summaryParams()],
-    queryFn: () => api.getReceiptSummary(summaryParams()),
+    queryKey: ['receiptSummary', filters],
+    queryFn: () => api.getReceiptSummary(filters),
   });
 
   const { data: users } = useQuery({
     queryKey: ['users'],
     queryFn: () => api.getUsers(),
-    enabled: user?.role === 'admin',
+    enabled: isAdmin,
   });
 
-  function resetPage() { setPage(1); }
-
-  const totalPages = data ? Math.ceil(data.total / data.pageSize) : 0;
+  const change = (setter) => (value) => { setter(value); setPage(1); };
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 0;
+  const stats = CURRENCY_CODES.map((code) => (summary || []).find((s) => s.currency === code)).filter(Boolean);
 
   return (
-    <div className="history-page" dir="rtl" lang="ps">
-      <h2 className="history-title">تاریخچه</h2>
-
-      {/* Filters */}
-      <div className="history-filters">
-        <div className="filter-group search-group">
-          <label className="filter-label">لټون</label>
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="نوم، تلیفون، د رسید شمېره..."
-            value={q}
-            onChange={(e) => { setQ(e.target.value); resetPage(); }}
-            maxLength={50}
-          />
+    <div className="page history-page" dir="rtl" lang="ps">
+      <div className="page-header">
+        <div className="page-header-text">
+          <h1 className="page-title">{ps.pages.history.title}</h1>
+          <p className="page-description">{ps.pages.history.description}</p>
         </div>
-        <div className="filter-group">
-          <label className="filter-label">له نېټې</label>
-          <input
-            type="date"
-            className="filter-input"
-            value={from}
-            onChange={(e) => { setFrom(e.target.value); resetPage(); }}
-          />
-        </div>
-        <div className="filter-group">
-          <label className="filter-label">تر نېټې</label>
-          <input
-            type="date"
-            className="filter-input"
-            value={to}
-            onChange={(e) => { setTo(e.target.value); resetPage(); }}
-          />
-        </div>
-        <div className="filter-group">
-          <label className="filter-label">اسعار</label>
-          <select
-            className="filter-select"
-            value={currency}
-            onChange={(e) => { setCurrency(e.target.value); resetPage(); }}
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
-          </select>
-        </div>
-        <div className="filter-group">
-          <label className="filter-label">حالت</label>
-          <select
-            className="filter-select"
-            value={status}
-            onChange={(e) => { setStatus(e.target.value); resetPage(); }}
-          >
-            {STATUSES.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
-            ))}
-          </select>
-        </div>
-        {user?.role === 'admin' && users?.length > 0 && (
-          <div className="filter-group">
-            <label className="filter-label">کارونکی</label>
-            <select
-              className="filter-select"
-              value={userId}
-              onChange={(e) => { setUserId(e.target.value); resetPage(); }}
-            >
-              <option value="">ټول</option>
-              {users.map((u) => (
-                <option key={u._id} value={u._id}>{u.name} ({u.code})</option>
-              ))}
-            </select>
-          </div>
-        )}
       </div>
 
-      {/* Summary */}
-      {summary && summary.length > 0 && (
-        <div className="history-summary">
-          {summary.map((s) => (
-            <div key={s.currency} className="summary-card">
-              <div className="summary-currency">{s.currency}</div>
-              <div className="summary-row">
-                <span>تعداد:</span>
-                <span className="summary-value">{s.count}</span>
+      <section className="card filters-card" aria-label={t.filters}>
+        <div className={`filters-grid ${isAdmin ? 'with-user' : ''}`}>
+          <div className="ui-field filter-search">
+            <label className="field-label-ui" htmlFor="f-q">{t.search}</label>
+            <div className="search-input">
+              <Icon name="search" size={18} />
+              <input
+                id="f-q"
+                type="search"
+                className="input"
+                placeholder={t.searchPlaceholder}
+                value={q}
+                onChange={(e) => change(setQ)(e.target.value)}
+                maxLength={50}
+              />
+            </div>
+          </div>
+          <div className="ui-field filter-date">
+            <label className="field-label-ui" htmlFor="f-from">{t.from}</label>
+            <DateInput id="f-from" name="from" value={from} onChange={change(setFrom)} invalid={!fromOk} />
+            {!fromOk && <span className="inline-error">{ps.date.invalid}</span>}
+          </div>
+          <div className="ui-field filter-date">
+            <label className="field-label-ui" htmlFor="f-to">{t.to}</label>
+            <DateInput id="f-to" name="to" value={to} onChange={change(setTo)} invalid={!toOk} />
+            {!toOk && <span className="inline-error">{ps.date.invalid}</span>}
+          </div>
+          <div className="ui-field">
+            <label className="field-label-ui" htmlFor="f-currency">{t.currency}</label>
+            <select id="f-currency" className="select" value={currency} onChange={(e) => change(setCurrency)(e.target.value)}>
+              <option value="">{ps.common.all}</option>
+              {CURRENCY_CODES.map((c) => <option key={c} value={c}>{t.currencies[c]}</option>)}
+            </select>
+          </div>
+          <div className="ui-field">
+            <label className="field-label-ui" htmlFor="f-status">{t.status}</label>
+            <select id="f-status" className="select" value={status} onChange={(e) => change(setStatus)(e.target.value)}>
+              <option value="">{ps.common.all}</option>
+              <option value="issued">{t.statuses.issued}</option>
+              <option value="voided">{t.statuses.voided}</option>
+            </select>
+          </div>
+          {isAdmin && (
+            <div className="ui-field">
+              <label className="field-label-ui" htmlFor="f-user">{t.user}</label>
+              <select id="f-user" className="select" value={userId} onChange={(e) => change(setUserId)(e.target.value)}>
+                <option value="">{ps.common.all}</option>
+                {(users || []).map((u) => <option key={u._id} value={u._id}>{u.name} ({u.code})</option>)}
+              </select>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {stats.length > 0 && (
+        <div className="stat-grid" data-testid="stat-cards">
+          {stats.map((s) => (
+            <div key={s.currency} className="card stat-card" data-currency={s.currency}>
+              <div className="stat-head">
+                <span className="stat-code">{s.currency}</span>
+                <span className="stat-label">{t.currencies[s.currency]}</span>
               </div>
-              <div className="summary-row">
-                <span>مجموعه مقدار:</span>
-                <span className="summary-value">{fromMinor(s.totalAmount, s.currency)}</span>
-              </div>
-              <div className="summary-row">
-                <span>مجموعه کمیشن:</span>
-                <span className="summary-value">{fromMinor(s.totalCommission, s.currency)}</span>
+              <div className="stat-caption">{t.totalAmount.replace(':', '')}</div>
+              <div className="stat-amount num">{fromMinor(s.totalAmount, s.currency)}</div>
+              <div className="stat-lines">
+                <div className="stat-line"><span>{t.count}</span><span className="num">{s.count}</span></div>
+                <div className="stat-line"><span>{t.totalCommission}</span><span className="num">{fromMinor(s.totalCommission, s.currency)}</span></div>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Loading / Error / Empty */}
-      {isLoading && <div className="history-loading">لوډ کیږي...</div>}
-      {isError && <div className="history-error">د شبکې تېروتنه</div>}
+      <section className="card card-flush results-card">
+        {isLoading && <div className="loading-state">{ps.common.loading}</div>}
+        {isError && <div className="alert alert-error results-error">{t.networkError}</div>}
+        {data && data.items.length === 0 && !isLoading && <div className="empty-state">{t.empty}</div>}
 
-      {data && data.items.length === 0 && !isLoading && (
-        <div className="history-empty">هیڅ رسید ونه موندل شو</div>
-      )}
-
-      {/* Table (desktop) */}
-      {data && data.items.length > 0 && (
-        <>
-          <div className="history-table-wrap">
-            <table className="history-table">
+        {data && data.items.length > 0 && (
+          <div className="table-wrap">
+            <table className="data-table stack-table history-table">
               <thead>
                 <tr>
-                  <th>شمېره</th>
-                  <th>نېټه</th>
-                  <th>لیږونکی</th>
-                  <th>اخیستونکی</th>
-                  <th>مقدار</th>
-                  <th>حالت</th>
+                  <th>{t.colNo}</th>
+                  <th>{t.colDate}</th>
+                  <th>{t.colSender}</th>
+                  <th>{t.colReceiver}</th>
+                  <th className="col-num">{t.colAmount}</th>
+                  <th>{t.colStatus}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.items.map((r) => (
-                  <tr key={r._id} className={r.status === 'voided' ? 'row-voided' : ''}>
-                    <td>
-                      <Link className="row-link" to={`/receipts/${r._id}`} dir="ltr">
-                        {r.receiptNo}
-                      </Link>
+                  <tr
+                    key={r._id}
+                    className={`clickable-row ${r.status === 'voided' ? 'row-voided' : ''}`}
+                    onClick={(e) => { if (!e.target.closest('a')) navigate(`/receipts/${r._id}`); }}
+                  >
+                    <td data-label={t.colNo}>
+                      <Link className="receipt-link ltr" to={`/receipts/${r._id}`}>{r.receiptNo}</Link>
                     </td>
-                    <td className="ltr-cell">{r.receiptDate}</td>
-                    <td>{r.sender.name}</td>
-                    <td>{r.receiver.name}</td>
-                    <td className="amount-cell ltr-cell">
-                      {fromMinor(r.amountMinor, r.currency)}
-                    </td>
-                    <td>
-                      <span className={r.status === 'voided' ? 'status-voided' : 'status-issued'}>
-                        {r.status === 'voided' ? 'باطل' : 'صادر'}
+                    <td data-label={t.colDate}><span className="num">{r.receiptDate}</span></td>
+                    <td data-label={t.colSender}>
+                      <span className="party">
+                        <span className="party-name">{r.sender.name}</span>
+                        <span className="party-phone num">{r.sender.phone}</span>
                       </span>
                     </td>
+                    <td data-label={t.colReceiver}>
+                      <span className="party">
+                        <span className="party-name">{r.receiver.name}</span>
+                        <span className="party-phone num">{r.receiver.phone}</span>
+                      </span>
+                    </td>
+                    <td data-label={t.colAmount} className="col-num">
+                      <span className="amount num">{fromMinor(r.amountMinor, r.currency)}</span>
+                    </td>
+                    <td data-label={t.colStatus}><StatusPill status={r.status} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        )}
+      </section>
 
-          {/* Stacked cards (phone) */}
-          <div className="history-cards">
-            {data.items.map((r) => (
-              <Link key={r._id} to={`/receipts/${r._id}`} className={`history-card ${r.status === 'voided' ? 'card-voided' : ''}`} style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
-                <div className="history-card-header">
-                  <span className="history-card-no" dir="ltr">{r.receiptNo}</span>
-                  <span className="history-card-date">{r.receiptDate}</span>
-                </div>
-                <div className="history-card-row">
-                  <span>لیږونکی: {r.sender.name}</span>
-                  <span className={r.status === 'voided' ? 'status-voided' : 'status-issued'}>
-                    {r.status === 'voided' ? 'باطل' : 'صادر'}
-                  </span>
-                </div>
-                <div className="history-card-row">
-                  <span>اخیستونکی: {r.receiver.name}</span>
-                </div>
-                <div className="history-card-amount">
-                  {fromMinor(r.amountMinor, r.currency)}
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="history-pagination">
-              <button
-                className="page-btn"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                مخکینی
-              </button>
-              <span className="page-info">
-                {page} / {totalPages}
-              </span>
-              <button
-                className="page-btn"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                راتلونکی
-              </button>
-            </div>
-          )}
-        </>
+      {data && data.total > 0 && (
+        <nav className="pagination" aria-label="pagination">
+          <button type="button" className="ui-btn ui-btn-secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            <Icon name="chevronRight" size={18} />
+            <span>{t.prev}</span>
+          </button>
+          <span className="page-info num">{page} / {totalPages}</span>
+          <button type="button" className="ui-btn ui-btn-secondary" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+            <span>{t.next}</span>
+            <Icon name="chevronLeft" size={18} />
+          </button>
+        </nav>
       )}
     </div>
   );

@@ -1,4 +1,7 @@
 .demo-banner {
+  position: relative;
+  z-index: 1300; /* above the drawer, dialogs and toasts */
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

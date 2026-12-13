@@ -1,0 +1,43 @@
+.date-input {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.date-input-text {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+
+.date-input-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  margin-inline-start: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green-primary);
+  cursor: pointer;
+}
+
+.date-input-button:hover {
+  background: var(--green-soft);
+}
+
+/* The browser's picker is only used for its popup; the field shows our own YYYY-MM-DD text. */
+.date-input-native {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}

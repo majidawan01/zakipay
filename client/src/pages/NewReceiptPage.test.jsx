@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../hooks/useAuth';
 import NewReceiptPage from './NewReceiptPage';
+import { ToastProvider } from '../components/Toast';
+import { todayKabul } from '../lib/kabulDate';
 import * as apiModule from '../api';
 
 vi.mock('../api', async (importOriginal) => {
@@ -161,5 +163,92 @@ describe('NewReceiptPage server refusals and reissue guard', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('یوازې باطل شوي رسیدونه بیا صادر کیدلی شي');
     });
     expect(apiModule.api.createReceipt).not.toHaveBeenCalled();
+  });
+});
+
+describe('NewReceiptPage date field and toasts', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  function renderWithToasts(initialEntries = ['/']) {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ToastProvider>
+            <MemoryRouter initialEntries={initialEntries}>
+              <NewReceiptPage />
+            </MemoryRouter>
+          </ToastProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  it('shows today (Kabul) as YYYY-MM-DD in a text field', async () => {
+    renderPage();
+    const date = await screen.findByLabelText('نېټه');
+    expect(date).toHaveAttribute('type', 'text');
+    expect(date).toHaveValue(todayKabul());
+    expect(date.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('an impossible date stops the review with an inline error', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByText('نوی رسید')).toBeInTheDocument());
+    fillForm();
+    fireEvent.change(screen.getByLabelText('نېټه'), { target: { value: '2026-02-30' } });
+    fireEvent.click(screen.getByText('بیاکتنه'));
+    expect(await screen.findByText('نېټه باید په YYYY-MM-DD بڼه وي')).toBeInTheDocument();
+    expect(screen.queryByText('خوندي کول')).not.toBeInTheDocument();
+  });
+
+  it('the typed date is sent as YYYY-MM-DD', async () => {
+    apiModule.api.createReceipt.mockResolvedValue({ _id: 'x1' });
+    renderWithToasts();
+    await waitFor(() => expect(screen.getByText('نوی رسید')).toBeInTheDocument());
+    fillForm();
+    fireEvent.change(screen.getByLabelText('نېټه'), { target: { value: '۲۰۲۶۱۲۰۱' } });
+    fireEvent.click(screen.getByText('بیاکتنه'));
+    fireEvent.click(await screen.findByText('خوندي کول'));
+    await waitFor(() => expect(apiModule.api.createReceipt).toHaveBeenCalled());
+    expect(apiModule.api.createReceipt.mock.calls[0][0].receiptDate).toBe('2026-12-01');
+  });
+
+  it('saving shows the "receipt saved" toast', async () => {
+    apiModule.api.createReceipt.mockResolvedValue({ _id: 'x1' });
+    renderWithToasts();
+    await waitFor(() => expect(screen.getByText('نوی رسید')).toBeInTheDocument());
+    fillForm();
+    fireEvent.click(screen.getByText('بیاکتنه'));
+    fireEvent.click(await screen.findByText('خوندي کول'));
+    expect(await screen.findByText('رسید خوندي شو')).toBeInTheDocument();
+  });
+
+  it('a failed save shows inline and as an error toast', async () => {
+    apiModule.api.createReceipt.mockRejectedValue({ status: 400, error: 'ناسم معلومات' });
+    renderWithToasts();
+    await waitFor(() => expect(screen.getByText('نوی رسید')).toBeInTheDocument());
+    fillForm();
+    fireEvent.click(screen.getByText('بیاکتنه'));
+    fireEvent.click(await screen.findByText('خوندي کول'));
+    await waitFor(() => expect(screen.getAllByText('ناسم معلومات')).toHaveLength(2));
+    expect(screen.getByTestId('toast-error')).toBeInTheDocument();
+  });
+
+  it('saving a reissue shows the "reissued" toast', async () => {
+    apiModule.api.getReceipt.mockResolvedValue({
+      _id: 'v'.repeat(24), receiptNo: 'DM1-000002', status: 'voided', receiptDate: '2026-12-04',
+      sender: { name: 'ډیمو لیږونکی', phone: '0000-000-101' }, receiver: { name: 'ډیمو اخیستونکی', phone: '0000-000-201' },
+      province: 'کابل', amountMinor: 250000, commissionMinor: 5000, currency: 'AFN', amountInWords: 'دوه زره پنځه سوه افغانۍ',
+    });
+    apiModule.api.createReceipt.mockResolvedValue({ _id: 'x2' });
+    renderWithToasts([`/?reissue=${'v'.repeat(24)}`]);
+    await waitFor(() => expect(screen.getByLabelText('لیږونکی نوم')).toHaveValue('ډیمو لیږونکی'));
+    fireEvent.click(screen.getByText('بیاکتنه'));
+    fireEvent.click(await screen.findByText('خوندي کول'));
+    expect(await screen.findByText('نوی رسید د باطل شوي رسید پر ځای خوندي شو')).toBeInTheDocument();
+    expect(apiModule.api.createReceipt.mock.calls[0][0].replacesReceiptId).toBe('v'.repeat(24));
   });
 });

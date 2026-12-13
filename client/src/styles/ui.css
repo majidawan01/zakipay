@@ -1,0 +1,601 @@
+/* Shared page building blocks: page header, cards, buttons, form fields, pills, tables, switch. */
+
+/* ---------- Page ---------- */
+.page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+}
+
+.page-header-text {
+  min-width: 0;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 24px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--teal-text);
+}
+
+.page-description {
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  min-width: 0;
+}
+
+.card + .card {
+  margin-top: 16px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.card-header-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--green-primary);
+  flex: none;
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--teal-text);
+}
+
+.card-subtitle {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.card-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---------- Buttons ---------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.ui-btn:disabled,
+.ui-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ui-btn-primary {
+  background: var(--green-primary);
+  border-color: var(--green-primary);
+  color: #fff;
+}
+
+.ui-btn-primary:hover:not(:disabled) {
+  background: var(--green-dark);
+  border-color: var(--green-dark);
+}
+
+.ui-btn-secondary {
+  background: #fff;
+  border-color: var(--line-strong);
+  color: var(--teal-text);
+}
+
+.ui-btn-secondary:hover:not(:disabled) {
+  border-color: var(--green-primary);
+  color: var(--green-dark);
+  background: var(--green-soft);
+}
+
+.ui-btn-danger {
+  background: #fff;
+  border-color: #e8b4ae;
+  color: var(--danger);
+}
+
+.ui-btn-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.ui-btn-danger-solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.ui-btn-danger-solid:hover:not(:disabled) {
+  background: #8f1c13;
+}
+
+.ui-btn-icon {
+  min-height: 38px;
+  width: 38px;
+  padding: 0;
+}
+
+.ui-btn-block {
+  width: 100%;
+}
+
+/* ---------- Form fields ---------- */
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label-ui {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--teal-text);
+}
+
+.input,
+.select,
+.textarea,
+.date-input-text {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--teal-text);
+}
+
+.textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.input::placeholder,
+.date-input-text::placeholder {
+  color: #7d8c84;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus,
+.date-input-text:focus {
+  border-color: var(--green-primary);
+  box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.18);
+  outline: none;
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible,
+.date-input-text:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.input[aria-invalid='true'],
+.is-invalid .date-input-text {
+  border-color: var(--danger);
+}
+
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.inline-error {
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.alert-error {
+  background: var(--danger-soft);
+  border: 1px solid #f3c3bd;
+  color: #8f1c13;
+}
+
+.alert-info {
+  background: var(--green-soft);
+  border: 1px solid var(--green-soft-2);
+  color: var(--green-dark);
+}
+
+/* The paper receipt inside a card on screen only. */
+@media screen {
+  .sheet-card {
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .sheet-card .receipt-sheet {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    box-shadow: none;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .sheet-card {
+    padding: 8px 0;
+  }
+}
+
+/* Next to the sidebar the card can be narrower than the paper. The paper's own phone rules look
+   at the screen width, so here the layout follows the card's width instead (screen only). */
+@media screen {
+  .sheet-card {
+    container-type: inline-size;
+    container-name: sheet;
+  }
+}
+
+@container sheet (max-width: 760px) {
+  .receipt-sheet .money-row {
+    flex-wrap: wrap;
+    row-gap: 3mm;
+    gap: 3mm 6mm;
+  }
+
+  .receipt-sheet .amount-field {
+    flex: 1 1 100%;
+  }
+
+  .receipt-sheet .currency-field {
+    flex: 1 1 auto;
+  }
+
+  .receipt-sheet .commission-field {
+    flex: 1 1 160px;
+  }
+
+  .receipt-sheet .field-row {
+    gap: 8mm;
+  }
+}
+
+@container sheet (max-width: 560px) {
+  .receipt-sheet .field-row,
+  .receipt-sheet .field,
+  .receipt-sheet .money-row,
+  .receipt-sheet .money-field,
+  .receipt-sheet .words-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .receipt-sheet .field-row {
+    gap: 3mm;
+  }
+
+  .receipt-sheet .field-label {
+    white-space: normal;
+  }
+}
+
+/* ---------- Pills ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill-issued {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.pill-voided {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.pill-neutral {
+  background: #eef1f0;
+  color: var(--muted);
+}
+
+/* ---------- Tables ---------- */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.data-table th {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: start;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+  background: #f7faf8;
+}
+
+.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table .col-num {
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* On narrow screens a .stack-table shows each row as a card: "label  value" lines. */
+@media screen and (max-width: 700px) {
+  /* Each card line carries its own label (data-label), so the header row is not needed. */
+  .stack-table thead {
+    display: none;
+  }
+
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .stack-table tr {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stack-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .stack-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border: 0;
+    text-align: start;
+    min-width: 0;
+  }
+
+  .stack-table td::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .stack-table td > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+
+  .stack-table .col-num,
+  .stack-table .col-actions {
+    text-align: start;
+  }
+}
+
+/* ---------- Toggle switch ---------- */
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: #c3ccc7;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: inset-inline-start 0.15s;
+}
+
+.switch[aria-checked='true'] {
+  background: var(--green-primary);
+}
+
+.switch[aria-checked='true']::after {
+  inset-inline-start: 23px;
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 32, 26, 0.45);
+}
+
+.modal {
+  width: min(440px, 100%);
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgba(16, 40, 30, 0.25);
+  padding: 22px;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.modal-text {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ---------- Misc ---------- */
+.empty-state,
+.loading-state {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 16px;
+  }
+
+  .page-title {
+    font-size: 21px;
+  }
+}
+
+@media print {
+  .page-header,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Cards add nothing to the printout: the receipt sheet prints exactly as before. */
+  .card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    background: none;
+  }
+
+  .card + .card {
+    margin-top: 0;
+  }
+}
