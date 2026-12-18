@@ -53,6 +53,12 @@ export const ps = {
     username: 'د کارونکي نوم',
     password: 'پټنوم',
     submit: 'ننوتل',
+    showPassword: 'پټنوم ښکاره کړئ', // NEW (button label)
+    hidePassword: 'پټنوم پټ کړئ', // NEW (button label)
+    capsLock: 'Caps Lock روښانه دی: پټنوم کېدای شي په لویو تورو ولیکل شي.', // NEW
+    signedIn: 'ننوتلئ', // NEW (shown for a moment after a successful login)
+    tagline: 'د حوالو رسیدونه، روښانه او منظم', // NEW (brand panel)
+    taglineEn: 'Hawala receipts, clear and organised.', // English line under the tagline
   },
 
   history: {
