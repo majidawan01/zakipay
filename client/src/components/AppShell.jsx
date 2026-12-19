@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../lib/theme';
 import Icon from './Icon';
 import ps from '../i18n/ps';
 import './AppShell.css';
@@ -14,6 +15,25 @@ export function BrandMark({ size = 34 }) {
       </svg>
       <span className="brand-name">{ps.app.name}</span>
     </span>
+  );
+}
+
+// Sun/moon button: switches the logged-in app between the light and the dark look.
+function ThemeToggle() {
+  const { theme, toggle } = useTheme();
+  const dark = theme === 'dark';
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={toggle}
+      aria-pressed={dark}
+      aria-label={ps.theme.dark}
+      title={dark ? ps.theme.light : ps.theme.dark}
+      data-testid="theme-toggle"
+    >
+      <Icon name={dark ? 'sun' : 'moon'} size={20} />
+    </button>
   );
 }
 
@@ -137,6 +157,7 @@ export default function AppShell() {
             <span className="breadcrumb-sep" aria-hidden="true">/</span>
             <span className="breadcrumb-current" aria-current="page">{pageName}</span>
           </nav>
+          <ThemeToggle />
         </header>
 
         <main className="app-content">

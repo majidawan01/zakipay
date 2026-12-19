@@ -28,7 +28,7 @@
   font-size: 24px;
   line-height: 1.4;
   font-weight: 700;
-  color: var(--teal-text);
+  color: var(--text);
 }
 
 .page-description {
@@ -65,14 +65,14 @@
   height: 36px;
   border-radius: 10px;
   background: var(--green-soft);
-  color: var(--green-primary);
+  color: var(--accent-text);
   flex: none;
 }
 
 .card-title {
   font-size: 17px;
   font-weight: 700;
-  color: var(--teal-text);
+  color: var(--text);
 }
 
 .card-subtitle {
@@ -102,7 +102,7 @@
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  transition: color 0.15s;
 }
 
 .ui-btn:disabled,
@@ -112,31 +112,32 @@
 }
 
 .ui-btn-primary {
-  background: var(--green-primary);
-  border-color: var(--green-primary);
-  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--btn-glow);
 }
 
 .ui-btn-primary:hover:not(:disabled) {
-  background: var(--green-dark);
-  border-color: var(--green-dark);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .ui-btn-secondary {
-  background: #fff;
+  background: var(--surface);
   border-color: var(--line-strong);
-  color: var(--teal-text);
+  color: var(--text);
 }
 
 .ui-btn-secondary:hover:not(:disabled) {
-  border-color: var(--green-primary);
-  color: var(--green-dark);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
   background: var(--green-soft);
 }
 
 .ui-btn-danger {
-  background: #fff;
-  border-color: #e8b4ae;
+  background: var(--surface);
+  border-color: var(--danger-border);
   color: var(--danger);
 }
 
@@ -146,13 +147,14 @@
 }
 
 .ui-btn-danger-solid {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
+  background: var(--danger-solid);
+  border-color: var(--danger-solid);
+  color: var(--on-accent);
 }
 
 .ui-btn-danger-solid:hover:not(:disabled) {
-  background: #8f1c13;
+  background: var(--danger-solid-hover);
+  border-color: var(--danger-solid-hover);
 }
 
 .ui-btn-icon {
@@ -176,7 +178,7 @@
 .field-label-ui {
   font-size: 14px;
   font-weight: 700;
-  color: var(--teal-text);
+  color: var(--text);
 }
 
 .input,
@@ -186,12 +188,12 @@
   width: 100%;
   min-height: 42px;
   padding: 8px 12px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--input-bg);
   font-family: inherit;
   font-size: 15px;
-  color: var(--teal-text);
+  color: var(--text);
 }
 
 .textarea {
@@ -201,14 +203,15 @@
 
 .input::placeholder,
 .date-input-text::placeholder {
-  color: #7d8c84;
+  color: var(--placeholder);
+  opacity: 1;
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus,
 .date-input-text:focus {
-  border-color: var(--green-primary);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.18);
   outline: none;
 }
@@ -248,14 +251,14 @@
 
 .alert-error {
   background: var(--danger-soft);
-  border: 1px solid #f3c3bd;
-  color: #8f1c13;
+  border: 1px solid var(--danger-border);
+  color: var(--danger-strong);
 }
 
 .alert-info {
   background: var(--green-soft);
   border: 1px solid var(--green-soft-2);
-  color: var(--green-dark);
+  color: var(--accent-text);
 }
 
 /* The paper receipt inside a card on screen only. */
@@ -354,7 +357,7 @@
 
 .pill-issued {
   background: var(--green-soft);
-  color: var(--green-dark);
+  color: var(--accent-text);
 }
 
 .pill-voided {
@@ -363,7 +366,7 @@
 }
 
 .pill-neutral {
-  background: #eef1f0;
+  background: var(--surface-3);
   color: var(--muted);
 }
 
@@ -401,7 +404,7 @@
 }
 
 .data-table tbody tr:hover {
-  background: #f7faf8;
+  background: var(--row-hover);
 }
 
 .num {
@@ -480,9 +483,8 @@
   flex: none;
   border: 0;
   border-radius: 999px;
-  background: #c3ccc7;
+  background: var(--switch-off);
   cursor: pointer;
-  transition: background-color 0.15s;
 }
 
 .switch::after {
@@ -495,15 +497,20 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: inset-inline-start 0.15s;
+  transition: transform 0.15s;
 }
 
 .switch[aria-checked='true'] {
-  background: var(--green-primary);
+  background: var(--accent);
 }
 
+/* The knob slides with a transform (towards the end side: left in RTL). */
 .switch[aria-checked='true']::after {
-  inset-inline-start: 23px;
+  transform: translateX(20px);
+}
+
+[dir='rtl'] .switch[aria-checked='true']::after {
+  transform: translateX(-20px);
 }
 
 .switch:disabled {
@@ -519,14 +526,15 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(16, 32, 26, 0.45);
+  background: var(--overlay);
 }
 
 .modal {
   width: min(440px, 100%);
-  background: #fff;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 20px 50px rgba(16, 40, 30, 0.25);
+  box-shadow: var(--shadow-lg);
   padding: 22px;
 }
 
@@ -597,5 +605,46 @@
 
   .card + .card {
     margin-top: 0;
+  }
+}
+
+/* ---------- Theme polish (dark adds a little depth; static, no blur) ---------- */
+html[data-theme='dark'] .app-shell .card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 120px);
+}
+
+html[data-theme='dark'] .app-shell .receipt-sheet .card,
+html[data-theme='dark'] .app-shell .sheet-card {
+  background-image: none;
+}
+
+html[data-theme='dark'] .app-shell .data-table th {
+  background: #132219;
+}
+
+html[data-theme='dark'] .app-shell .pill-issued {
+  background: #163d2c;
+  color: #8ee6b8;
+}
+
+html[data-theme='dark'] .app-shell .pill-voided {
+  background: #3d1c1a;
+  color: #ffb4ad;
+}
+
+/* Disabled controls stay readable (not just faded). */
+.ui-btn:disabled,
+.ui-btn[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+/* Reduced motion: nothing moves in the app. */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after,
+  .toast-region * {
+    transition: none !important;
+    animation: none !important;
   }
 }

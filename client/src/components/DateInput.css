@@ -18,10 +18,10 @@
   place-items: center;
   width: 38px;
   margin-inline-start: 6px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--input-border);
   border-radius: 8px;
-  background: #fff;
-  color: var(--green-primary);
+  background: var(--input-bg);
+  color: var(--accent-text);
   cursor: pointer;
 }
 

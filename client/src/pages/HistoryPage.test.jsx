@@ -28,13 +28,45 @@ describe('HistoryPage', () => {
     ]);
   });
 
-  it('shows one stat card per currency, never mixed', async () => {
+  it('shows exactly one card per currency (AFN, USD, PKR), never mixed; missing ones show 0', async () => {
     renderPage();
-    const cards = await screen.findAllByText(/^(AFN|USD|PKR)$/, { selector: '.stat-code' });
-    expect(cards.map((c) => c.textContent)).toEqual(['AFN', 'USD']);
-    const afn = cards[0].closest('.stat-card');
-    expect(within(afn).getByText('3,800.50 AFN')).toBeInTheDocument();
-    expect(within(afn).queryByText(/USD/)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('stat-AFN')).toHaveTextContent('3,800.50 AFN'));
+    const codes = [...document.querySelectorAll('.stat-code')].map((c) => c.textContent);
+    expect(codes).toEqual(['AFN', 'USD', 'PKR']);
+    const afn = screen.getByTestId('stat-AFN');
+    expect(afn).toHaveTextContent('3');
+    expect(afn).toHaveTextContent('85 AFN');
+    expect(within(afn).queryByText(/USD|PKR/)).not.toBeInTheDocument();
+    const usd = screen.getByTestId('stat-USD');
+    expect(usd).toHaveTextContent('250.75 USD');
+    expect(within(usd).queryByText(/AFN|PKR/)).not.toBeInTheDocument();
+    const pkr = screen.getByTestId('stat-PKR');
+    expect(pkr).toHaveTextContent('0 PKR');
+    expect(pkr).toHaveTextContent('0');
+  });
+
+  it('totals ask the server for valid receipts only: the status filter is never sent', async () => {
+    renderPage();
+    await screen.findByText('DM1-000001');
+    fireEvent.change(screen.getByLabelText('حالت'), { target: { value: 'issued' } });
+    fireEvent.change(screen.getByLabelText('اسعار'), { target: { value: 'USD' } });
+    await waitFor(() => expect(apiModule.api.getReceiptSummary).toHaveBeenLastCalledWith({ currency: 'USD' }));
+    for (const [params] of apiModule.api.getReceiptSummary.mock.calls) expect(params).not.toHaveProperty('status');
+    // the list itself still uses the status filter
+    await waitFor(() => expect(apiModule.api.listReceipts).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'issued', currency: 'USD' })));
+    expect(screen.getByText('باطل شوي رسیدونه په دې مجموعو کې نه شمېرل کیږي.')).toBeInTheDocument();
+  });
+
+  it('with "voided only" selected, no voided sums are shown: every card is 0', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('stat-AFN')).toHaveTextContent('3,800.50 AFN'));
+    const callsBefore = apiModule.api.getReceiptSummary.mock.calls.length;
+    fireEvent.change(screen.getByLabelText('حالت'), { target: { value: 'voided' } });
+    await waitFor(() => expect(screen.getByTestId('stat-AFN')).toHaveTextContent('0 AFN'));
+    expect(screen.getByTestId('stat-USD')).toHaveTextContent('0 USD');
+    expect(screen.getByTestId('stat-PKR')).toHaveTextContent('0 PKR');
+    expect(apiModule.api.getReceiptSummary.mock.calls.length).toBe(callsBefore);
+    expect(screen.getByText('اوس یوازې باطل شوي رسیدونه ښودل کیږي، نو د سمو رسیدونو مجموعه صفر ده.')).toBeInTheDocument();
   });
 
   it('shows status pills: issued green, voided red', async () => {

@@ -15,6 +15,11 @@ export const ps = {
     mainNav: 'اصلي مینو', // NEW (screen readers)
   },
 
+  theme: {
+    dark: 'تیاره بڼه', // NEW (toggle label: dark look)
+    light: 'روښانه بڼه', // NEW (toggle label: light look)
+  },
+
   user: {
     logout: 'وتل',
     roles: { admin: 'اډمین', operator: 'آپریټر' },
@@ -75,6 +80,10 @@ export const ps = {
     count: 'تعداد:',
     totalAmount: 'مجموعه مقدار:',
     totalCommission: 'مجموعه کمیشن:',
+    validTotal: 'د سمو (نه باطل شویو) رسیدونو مجموعه', // NEW: card caption "total of valid (not voided) receipts"
+    voidedExcluded: 'باطل شوي رسیدونه په دې مجموعو کې نه شمېرل کیږي.', // NEW: "voided receipts are not counted in these totals"
+    onlyVoidedShown: 'اوس یوازې باطل شوي رسیدونه ښودل کیږي، نو د سمو رسیدونو مجموعه صفر ده.', // NEW: when the status filter is "voided"
+    totalsLabel: 'د هرو اسعارو مجموعه', // NEW (screen readers): "totals per currency"
     colNo: 'شمېره',
     colDate: 'نېټه',
     colSender: 'لیږونکی',

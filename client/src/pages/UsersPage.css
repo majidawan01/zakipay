@@ -40,7 +40,7 @@
   display: inline-block;
   padding: 1px 8px;
   border-radius: 6px;
-  background: #eef1f0;
+  background: var(--surface-3);
   font-family: Consolas, 'Courier New', monospace;
   font-size: 14px;
 }
@@ -52,7 +52,7 @@
 }
 
 .status-on {
-  color: var(--green-dark);
+  color: var(--accent-text);
   font-weight: 700;
   font-size: 14px;
 }

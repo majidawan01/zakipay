@@ -1,7 +1,7 @@
 .receipt-no-title {
   font-family: Arial, sans-serif;
   font-size: 20px;
-  color: var(--green-dark);
+  color: var(--accent-text);
 }
 
 .action-bar {
@@ -13,8 +13,8 @@
 
 .void-card {
   margin-bottom: 16px;
-  border-color: #f3c3bd;
-  background: #fffafa;
+  border-color: var(--danger-border);
+  background: var(--danger-surface);
 }
 
 .void-card + .card {

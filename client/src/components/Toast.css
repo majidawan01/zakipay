@@ -17,11 +17,11 @@
   gap: 10px;
   padding: 12px 12px 12px 10px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-inline-start: 4px solid var(--green-primary);
-  box-shadow: 0 8px 24px rgba(16, 40, 30, 0.14);
-  color: var(--teal-text);
+  border-inline-start: 4px solid var(--accent);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
   font-size: 15px;
   line-height: 1.5;
   animation: toast-in 0.18s ease-out;
@@ -34,7 +34,7 @@
 .toast-icon {
   flex: none;
   margin-top: 2px;
-  color: var(--green-primary);
+  color: var(--accent-text);
 }
 
 .toast-error .toast-icon {
@@ -62,7 +62,7 @@
 
 .toast-close:hover {
   background: var(--surface-2);
-  color: var(--teal-text);
+  color: var(--text);
 }
 
 @keyframes toast-in {

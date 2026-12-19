@@ -50,9 +50,14 @@ export default function HistoryPage() {
     placeholderData: keepPreviousData,
   });
 
+  // Totals always count VALID receipts only: the status filter is never sent, so the server's
+  // summary leaves voided receipts out. With "voided only" selected there is nothing valid to add up.
+  const { status: _statusNotSent, ...summaryFilters } = filters;
+  const onlyVoided = status === 'voided';
   const { data: summary } = useQuery({
-    queryKey: ['receiptSummary', filters],
-    queryFn: () => api.getReceiptSummary(filters),
+    queryKey: ['receiptSummary', summaryFilters],
+    queryFn: () => api.getReceiptSummary(summaryFilters),
+    enabled: !onlyVoided,
   });
 
   const { data: users } = useQuery({
@@ -63,7 +68,11 @@ export default function HistoryPage() {
 
   const change = (setter) => (value) => { setter(value); setPage(1); };
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 0;
-  const stats = CURRENCY_CODES.map((code) => (summary || []).find((s) => s.currency === code)).filter(Boolean);
+  // One card per currency, always in the same order; a currency with no valid receipts shows 0.
+  const stats = CURRENCY_CODES.map((code) => {
+    const s = onlyVoided ? null : (summary || []).find((x) => x.currency === code);
+    return { currency: code, count: s?.count ?? 0, totalAmount: s?.totalAmount ?? 0, totalCommission: s?.totalCommission ?? 0 };
+  });
 
   return (
     <div className="page history-page" dir="rtl" lang="ps">
@@ -128,15 +137,15 @@ export default function HistoryPage() {
         </div>
       </section>
 
-      {stats.length > 0 && (
+      <section className="totals" aria-label={t.totalsLabel}>
         <div className="stat-grid" data-testid="stat-cards">
           {stats.map((s) => (
-            <div key={s.currency} className="card stat-card" data-currency={s.currency}>
+            <div key={s.currency} className="card stat-card" data-currency={s.currency} data-testid={`stat-${s.currency}`}>
               <div className="stat-head">
                 <span className="stat-code">{s.currency}</span>
                 <span className="stat-label">{t.currencies[s.currency]}</span>
               </div>
-              <div className="stat-caption">{t.totalAmount.replace(':', '')}</div>
+              <div className="stat-caption">{t.validTotal}</div>
               <div className="stat-amount num">{fromMinor(s.totalAmount, s.currency)}</div>
               <div className="stat-lines">
                 <div className="stat-line"><span>{t.count}</span><span className="num">{s.count}</span></div>
@@ -145,7 +154,8 @@ export default function HistoryPage() {
             </div>
           ))}
         </div>
-      )}
+        <p className="totals-note">{onlyVoided ? t.onlyVoidedShown : t.voidedExcluded}</p>
+      </section>
 
       <section className="card card-flush results-card">
         {isLoading && <div className="loading-state">{ps.common.loading}</div>}

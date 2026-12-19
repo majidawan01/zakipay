@@ -27,7 +27,6 @@
 
 .receipt-form .field-input {
   border-radius: 0;
-  transition: border-color 0.15s, background-color 0.15s;
 }
 
 .receipt-form .field-input:hover {

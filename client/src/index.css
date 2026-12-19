@@ -21,7 +21,8 @@
 }
 
 :root {
-  /* ZakiPay identity (also used by the printed receipt: do not change these four) */
+  /* ZakiPay identity, also used by the printed receipt (ReceiptSheet.css).
+     These never change with the theme, so the receipt looks and prints the same in both. */
   --green-primary: #2e7d5b;
   --green-dark: #1a5c40;
   --teal-text: #1a3a2a;
@@ -29,23 +30,103 @@
   --bg-white: #ffffff;
   --stamp-border: #2e7d5b;
 
-  /* App UI */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 264px;
+  --demo-banner-h: 0px;
+}
+
+/* ---------- App theme tokens ----------
+   Dark values apply only inside the logged-in app (.app-shell) and its toasts: the login page keeps
+   its own design in both themes. Inside the paper receipt (.receipt-sheet) the light values are put
+   back, so the receipt on screen and on paper stays the same light document. */
+html[data-theme='dark'] .app-shell,
+html[data-theme='dark'] .toast-region {
+  color-scheme: dark;
+  --page-bg: #0b1411;
+  --sidebar-bg: #0e1915;
+  --header-bg: #0e1915;
+  --surface: #111e19;
+  --surface-2: #16261f;
+  --surface-3: #1c3028;
+  --row-hover: #17291f;
+  --input-bg: #0d1814;
+  --line: #24382f;
+  --line-strong: #3d5a4c;
+  --text: #e8f2ed;
+  --muted: #a9bdb3;
+  --placeholder: #8fa69a;
+  --accent: #2e7d5b;
+  --accent-hover: #379469;
+  --accent-text: #7fd9ab;
+  --on-accent: #ffffff;
+  --green-soft: #133227;
+  --green-soft-2: #1f4a37;
+  --danger: #ff9c94;
+  --danger-strong: #ffb9b3;
+  --danger-solid: #c23a2e;
+  --danger-solid-hover: #a83226;
+  --input-border: #5f7d6e;
+  --nav-glow: 0 0 18px -6px rgba(79, 191, 139, 0.5);
+  --btn-glow: 0 6px 18px -10px rgba(79, 191, 139, 0.9);
+  --danger-soft: #341b19;
+  --danger-surface: #1d1513;
+  --danger-border: #6e2e28;
+  --focus: #8fe3b8;
+  --switch-off: #546b5f;
+  --overlay: rgba(0, 0, 0, 0.62);
+  --cur-afn: #4fbf8b;
+  --cur-usd: #6aa8dc;
+  --cur-pkr: #d6b25a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --glow: 0 0 0 1px rgba(127, 217, 171, 0.08), 0 10px 28px -14px rgba(46, 125, 91, 0.55);
+}
+
+:root,
+html[data-theme='dark'] .receipt-sheet {
   --page-bg: #f2f4f3;
+  --sidebar-bg: #ffffff;
+  --header-bg: #ffffff;
   --surface: #ffffff;
   --surface-2: #f6f8f7;
+  --surface-3: #eef1f0;
+  --row-hover: #f5f9f7;
+  --input-bg: #ffffff;
   --line: #e2e7e4;
-  --line-strong: #c9d2cd;
-  --muted: #55675e;          /* 5.9:1 on white */
+  --line-strong: #b9c5bf;
+  --text: #1a3a2a;
+  --muted: #55675e;           /* 5.9:1 on white */
+  --placeholder: #66776e;     /* 4.6:1 on white */
+  --accent: #2e7d5b;          /* white text on it: 5.1:1 */
+  --accent-hover: #1a5c40;
+  --accent-text: #1a5c40;
+  --on-accent: #ffffff;
   --green-soft: #e8f3ee;
   --green-soft-2: #d3e9de;
   --danger: #b42318;          /* 6.3:1 on white */
+  --danger-strong: #8f1c13;
+  --danger-solid: #b42318;
+  --danger-solid-hover: #8f1c13;
+  --input-border: #8a978f;    /* 3.1:1 against white: form-control edges */
+  --nav-glow: none;
+  --btn-glow: none;
   --danger-soft: #fdecea;
+  --danger-surface: #fffafa;
+  --danger-border: #ecc5c0;
   --focus: #1a5c40;
-  --radius: 12px;
-  --radius-sm: 8px;
+  --switch-off: #8a978f;      /* 3.1:1 against white (a control, not text) */
+  --overlay: rgba(16, 32, 26, 0.45);
+  --cur-afn: #2e7d5b;
+  --cur-usd: #2f6f9f;
+  --cur-pkr: #8a6d1d;
   --shadow: 0 1px 2px rgba(16, 40, 30, 0.05), 0 1px 3px rgba(16, 40, 30, 0.04);
-  --sidebar-w: 264px;
-  --demo-banner-h: 0px;
+  --shadow-lg: 0 20px 50px rgba(16, 40, 30, 0.25);
+  --glow: var(--shadow);
+}
+
+html[data-theme='dark'] .receipt-sheet {
+  color-scheme: light;
 }
 
 html, body {
@@ -84,6 +165,12 @@ html, body {
 }
 
 @media print {
+  /* Printing ignores the theme: always a white page with the light receipt. */
+  html,
+  html[data-theme='dark'] .app-shell {
+    color-scheme: light;
+  }
+
   html, body {
     height: auto;
     overflow: visible;

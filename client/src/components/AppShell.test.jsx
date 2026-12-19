@@ -90,3 +90,35 @@ describe('AppShell', () => {
     expect(container.querySelector('.app-shell')).not.toHaveClass('drawer-open');
   });
 });
+
+describe('theme toggle', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    window.matchMedia = vi.fn((q) => ({ matches: false, media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    document.documentElement.setAttribute('data-theme', 'light');
+  });
+
+  it('switches light/dark, remembers the choice, and shows the right icon state', () => {
+    auth.user = { id: '1', name: 'x', role: 'operator' };
+    renderShell();
+    const toggle = screen.getByTestId('theme-toggle');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).toHaveAccessibleName('تیاره بڼه');
+
+    fireEvent.click(toggle);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem('zakipay-theme')).toBe('dark');
+    expect(screen.getByTestId('theme-toggle')).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByTestId('theme-toggle'));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(localStorage.getItem('zakipay-theme')).toBe('light');
+  });
+
+  it('the saved choice is used again after a reload', () => {
+    localStorage.setItem('zakipay-theme', 'dark');
+    auth.user = { id: '1', name: 'x', role: 'operator' };
+    renderShell();
+    expect(screen.getByTestId('theme-toggle')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
