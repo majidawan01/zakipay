@@ -30,8 +30,8 @@
   --bg-white: #ffffff;
   --stamp-border: #2e7d5b;
 
-  --radius: 12px;
-  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-sm: 10px;
   --sidebar-w: 264px;
   --demo-banner-h: 0px;
 }
@@ -43,16 +43,16 @@
 html[data-theme='dark'] .app-shell,
 html[data-theme='dark'] .toast-region {
   color-scheme: dark;
-  --page-bg: #0b1411;
-  --sidebar-bg: #0e1915;
-  --header-bg: #0e1915;
-  --surface: #111e19;
-  --surface-2: #16261f;
-  --surface-3: #1c3028;
+  --page-bg: #08110e;
+  --sidebar-bg: #0a1511;
+  --header-bg: #0a1511;
+  --surface: #0f1d18;
+  --surface-2: #13241d;
+  --surface-3: #1a3027;
   --row-hover: #17291f;
   --input-bg: #0d1814;
-  --line: #24382f;
-  --line-strong: #3d5a4c;
+  --line: #1e3b2f;
+  --line-strong: #315a47;
   --text: #e8f2ed;
   --muted: #a9bdb3;
   --placeholder: #8fa69a;
@@ -67,7 +67,7 @@ html[data-theme='dark'] .toast-region {
   --danger-solid: #c23a2e;
   --danger-solid-hover: #a83226;
   --input-border: #5f7d6e;
-  --nav-glow: 0 0 18px -6px rgba(79, 191, 139, 0.5);
+  --nav-glow: 0 0 24px -6px rgba(79, 191, 139, 0.55);
   --btn-glow: 0 6px 18px -10px rgba(79, 191, 139, 0.9);
   --danger-soft: #341b19;
   --danger-surface: #1d1513;
@@ -78,9 +78,19 @@ html[data-theme='dark'] .toast-region {
   --cur-afn: #4fbf8b;
   --cur-usd: #6aa8dc;
   --cur-pkr: #d6b25a;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
-  --glow: 0 0 0 1px rgba(127, 217, 171, 0.08), 0 10px 28px -14px rgba(46, 125, 91, 0.55);
+  --shadow: 0 1px 0 rgba(127, 217, 171, 0.04) inset, 0 16px 36px -22px rgba(0, 0, 0, 0.9), 0 6px 18px -12px rgba(8, 60, 38, 0.7);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6);
+  --glow: 0 0 0 1px rgba(79, 191, 139, 0.10), 0 16px 38px -20px rgba(46, 125, 91, 0.7);
+  --card-highlight: linear-gradient(180deg, rgba(127, 217, 171, 0.07), rgba(127, 217, 171, 0) 110px);
+  --lead-border: rgba(79, 191, 139, 0.55);
+  --lead-glow: 0 0 0 1px rgba(79, 191, 139, 0.35), 0 0 26px -6px rgba(79, 191, 139, 0.45), 0 18px 40px -20px rgba(46, 125, 91, 0.8);
+  --btn-grad: linear-gradient(180deg, #2f805d, #246a4c);
+  --btn-grad-hover: linear-gradient(180deg, #2a7655, #1f5d42);
+  --switch-glow: 0 0 0 3px rgba(79, 191, 139, 0.16), 0 0 14px rgba(79, 191, 139, 0.5);
+  --app-bg: radial-gradient(900px 520px at 88% -8%, rgba(46, 125, 91, 0.24), transparent 70%),
+    radial-gradient(760px 520px at -6% 104%, rgba(46, 125, 91, 0.14), transparent 70%),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%237fd9ab%22%20stroke-opacity%3D%220.045%22%20stroke-width%3D%221%22%3E%3Crect%20x%3D%2227%22%20y%3D%2227%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M40%2021.62L58.379999999999995%2040L40%2058.379999999999995L21.62%2040Z%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%224.5%22%2F%3E%3Crect%20x%3D%22-13%22%20y%3D%22-13%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M0%20-18.38L18.38%200L0%2018.38L-18.38%200Z%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%224.5%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%22-13%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M80%20-18.38L98.38%200L80%2018.38L61.620000000000005%200Z%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%220%22%20r%3D%224.5%22%2F%3E%3Crect%20x%3D%22-13%22%20y%3D%2267%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M0%2061.620000000000005L18.38%2080L0%2098.38L-18.38%2080Z%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2280%22%20r%3D%224.5%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2267%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M80%2061.620000000000005L98.38%2080L80%2098.38L61.620000000000005%2080Z%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2280%22%20r%3D%224.5%22%2F%3E%3Cpath%20d%3D%22M0%2040H21.6M58.4%2040H80M40%200V21.6M40%2058.4V80%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+    linear-gradient(180deg, #0a1512 0%, #07100d 100%);
 }
 
 :root,
@@ -93,7 +103,7 @@ html[data-theme='dark'] .receipt-sheet {
   --surface-3: #eef1f0;
   --row-hover: #f5f9f7;
   --input-bg: #ffffff;
-  --line: #e2e7e4;
+  --line: #dce7e1;
   --line-strong: #b9c5bf;
   --text: #1a3a2a;
   --muted: #55675e;           /* 5.9:1 on white */
@@ -120,9 +130,19 @@ html[data-theme='dark'] .receipt-sheet {
   --cur-afn: #2e7d5b;
   --cur-usd: #2f6f9f;
   --cur-pkr: #8a6d1d;
-  --shadow: 0 1px 2px rgba(16, 40, 30, 0.05), 0 1px 3px rgba(16, 40, 30, 0.04);
+  --shadow: 0 1px 2px rgba(16, 60, 40, 0.06), 0 10px 26px -18px rgba(16, 60, 40, 0.22);
   --shadow-lg: 0 20px 50px rgba(16, 40, 30, 0.25);
-  --glow: var(--shadow);
+  --glow: 0 0 0 1px rgba(46, 125, 91, 0.05), 0 14px 30px -20px rgba(46, 125, 91, 0.4);
+  --card-highlight: linear-gradient(180deg, rgba(46, 125, 91, 0.035), rgba(46, 125, 91, 0) 90px);
+  --lead-border: rgba(46, 125, 91, 0.6);
+  --lead-glow: 0 0 0 1px rgba(46, 125, 91, 0.25), 0 14px 32px -16px rgba(46, 125, 91, 0.45);
+  --btn-grad: linear-gradient(180deg, #2f805d, #276e4f);
+  --btn-grad-hover: linear-gradient(180deg, #266f50, #1a5c40);
+  --switch-glow: 0 0 0 3px rgba(46, 125, 91, 0.14), 0 0 10px rgba(46, 125, 91, 0.3);
+  --app-bg: radial-gradient(900px 520px at 88% -8%, rgba(46, 125, 91, 0.08), transparent 70%),
+    radial-gradient(760px 520px at -6% 104%, rgba(46, 125, 91, 0.05), transparent 70%),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231a5c40%22%20stroke-opacity%3D%220.04%22%20stroke-width%3D%221%22%3E%3Crect%20x%3D%2227%22%20y%3D%2227%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M40%2021.62L58.379999999999995%2040L40%2058.379999999999995L21.62%2040Z%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%224.5%22%2F%3E%3Crect%20x%3D%22-13%22%20y%3D%22-13%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M0%20-18.38L18.38%200L0%2018.38L-18.38%200Z%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%224.5%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%22-13%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M80%20-18.38L98.38%200L80%2018.38L61.620000000000005%200Z%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%220%22%20r%3D%224.5%22%2F%3E%3Crect%20x%3D%22-13%22%20y%3D%2267%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M0%2061.620000000000005L18.38%2080L0%2098.38L-18.38%2080Z%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2280%22%20r%3D%224.5%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2267%22%20width%3D%2226%22%20height%3D%2226%22%2F%3E%3Cpath%20d%3D%22M80%2061.620000000000005L98.38%2080L80%2098.38L61.620000000000005%2080Z%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2280%22%20r%3D%224.5%22%2F%3E%3Cpath%20d%3D%22M0%2040H21.6M58.4%2040H80M40%200V21.6M40%2058.4V80%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+    linear-gradient(180deg, #f3f6f4 0%, #eef2f0 100%);
 }
 
 html[data-theme='dark'] .receipt-sheet {

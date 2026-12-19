@@ -1,0 +1,369 @@
+/* ZakiPay polish layer for the logged-in app (both themes; Dark gets the most depth).
+   Rules: static backgrounds only (no blur, no filters, no backdrop-filter); transitions only on
+   color, box-shadow, transform and opacity (150-200 ms); everything is off under reduced motion
+   (see ui.css). The paper receipt keeps its own light styles (ReceiptSheet.css). */
+
+/* ---------- Page background: gradient + two soft green glows + faint star pattern ---------- */
+@media screen {
+  .app-shell {
+    background-color: var(--page-bg);
+    background-image: var(--app-bg);
+    background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+    background-size: auto, auto, 80px 80px, auto;
+  }
+}
+
+html[data-theme='dark'] .app-sidebar {
+  background: linear-gradient(180deg, #0c1a15 0%, #09130f 100%);
+}
+
+/* ---------- Cards ---------- */
+.app-shell .card {
+  border-radius: var(--radius);
+  background-image: var(--card-highlight);
+}
+
+/* The white paper receipt on its card, with a soft shadow (screen only; print is unchanged). */
+@media screen {
+  html[data-theme='dark'] .app-shell .sheet-card .receipt-sheet {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 24px 50px -24px rgba(0, 0, 0, 0.9);
+  }
+
+  html[data-theme='light'] .app-shell .sheet-card .receipt-sheet {
+    box-shadow: 0 0 0 1px rgba(16, 60, 40, 0.06), 0 14px 34px -22px rgba(16, 60, 40, 0.4);
+  }
+}
+
+/* ---------- Buttons: subtle green gradient, clear hover / focus / pressed ---------- */
+.app-shell .ui-btn,
+.toast-region .toast-close {
+  transition: color 0.16s, box-shadow 0.16s, transform 0.16s;
+}
+
+.app-shell .ui-btn-primary {
+  background: var(--btn-grad);
+  border-color: transparent;
+}
+
+.app-shell .ui-btn-primary:hover:not(:disabled) {
+  background: var(--btn-grad-hover);
+  border-color: transparent;
+  box-shadow: 0 8px 20px -10px rgba(46, 125, 91, 0.75);
+}
+
+.app-shell .ui-btn-secondary:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.14);
+}
+
+.app-shell .ui-btn:active:not(:disabled),
+.app-shell .row-action:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* ---------- Switches: green glow when on ---------- */
+.app-shell .switch {
+  transition: box-shadow 0.18s;
+}
+
+.app-shell .switch[aria-checked='true'] {
+  box-shadow: var(--switch-glow);
+}
+
+/* ---------- Sidebar ---------- */
+.app-shell .nav-item {
+  min-height: 46px;
+  border-radius: 12px;
+  transition: color 0.16s, box-shadow 0.16s;
+}
+
+html[data-theme='dark'] .app-shell .nav-item.is-active {
+  background: linear-gradient(270deg, rgba(46, 125, 91, 0.34), rgba(46, 125, 91, 0.1));
+  color: #b3f0cf;
+}
+
+html[data-theme='dark'] .app-shell .nav-item.is-active .icon {
+  color: #8fe3b8;
+}
+
+.app-shell .avatar {
+  width: 40px;
+  height: 40px;
+  background: var(--btn-grad);
+  color: #fff;
+  box-shadow: var(--glow);
+}
+
+.role-chip {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.app-shell .sidebar-user {
+  border-top: 1px solid var(--line);
+}
+
+.app-shell .theme-toggle {
+  transition: color 0.16s, box-shadow 0.16s;
+}
+
+.app-shell .theme-toggle:hover {
+  box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.16);
+}
+
+/* ---------- History: filter bar with icons inside the fields ---------- */
+.select-with-icon {
+  position: relative;
+}
+
+.select-with-icon .icon,
+.search-input .icon {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 12px;
+  transform: translateY(-50%);
+  color: var(--accent-text);
+  pointer-events: none;
+}
+
+.select-with-icon .select {
+  padding-inline-start: 38px;
+}
+
+/* ---------- History: feature cards per currency ---------- */
+.app-shell .stat-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px 18px;
+  border-top: 1px solid var(--line);
+  transition: box-shadow 0.18s, transform 0.18s;
+}
+
+/* Thin green accent line on the top edge. */
+.app-shell .stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(79, 191, 139, 0), var(--accent-text), rgba(79, 191, 139, 0));
+  opacity: 0.55;
+}
+
+/* The currency with the most valid receipts: stronger border and glow. */
+.app-shell .stat-card.is-leading {
+  border-color: var(--lead-border);
+  box-shadow: var(--lead-glow);
+}
+
+.app-shell .stat-card.is-leading::before {
+  height: 3px;
+  opacity: 1;
+}
+
+.app-shell .stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.app-shell .stat-head .stat-label {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.app-shell .stat-code {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--accent-text);
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.currency-glyph {
+  flex: none;
+}
+
+.currency-glyph-bg {
+  fill: var(--green-soft);
+}
+
+.currency-glyph-ring {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-opacity: 0.35;
+}
+
+.currency-glyph-text {
+  fill: var(--accent-text);
+  font-family: 'Noto Naskh Arabic', Arial, sans-serif;
+  font-weight: 700;
+}
+
+.stat-card[data-currency='USD'] .currency-glyph-text { fill: var(--cur-usd); }
+.stat-card[data-currency='PKR'] .currency-glyph-text { fill: var(--cur-pkr); }
+
+.app-shell .stat-caption {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.app-shell .stat-amount {
+  margin-top: 2px;
+  font-size: clamp(24px, 1.95vw, 32px); /* big, but one line even in a third-width card */
+  white-space: nowrap;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.app-shell .stat-lines {
+  margin-top: 12px;
+  padding-top: 10px;
+  color: var(--muted);
+}
+
+.app-shell .stat-line .num {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---------- History: roomier table, dot + label status, row actions ---------- */
+.app-shell .history-table th {
+  padding: 13px 18px;
+}
+
+.app-shell .history-table td {
+  padding: 16px 18px;
+}
+
+/* Hover: the row lights up and gets a thin green edge on its start side. */
+.app-shell .history-table tbody tr:hover td:first-child {
+  box-shadow: inset -3px 0 0 var(--accent-text);
+}
+
+[dir='ltr'] .app-shell .history-table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent-text);
+}
+
+.app-shell .history-table .pill {
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  font-size: 15px;
+}
+
+.app-shell .history-table .pill::before {
+  width: 8px;
+  height: 8px;
+}
+
+.app-shell .history-table .pill-issued {
+  color: var(--accent-text);
+}
+
+.app-shell .history-table .pill-issued::before {
+  box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.18);
+}
+
+html[data-theme='dark'] .app-shell .history-table .pill-issued {
+  background: transparent;
+  color: #8ee6b8;
+}
+
+html[data-theme='dark'] .app-shell .history-table .pill-issued::before {
+  box-shadow: 0 0 0 3px rgba(79, 191, 139, 0.18), 0 0 8px rgba(79, 191, 139, 0.6);
+}
+
+.app-shell .history-table .pill-voided {
+  color: var(--danger);
+}
+
+.app-shell .history-table .pill-voided::before {
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.14);
+}
+
+html[data-theme='dark'] .app-shell .history-table .pill-voided {
+  background: transparent;
+  color: #ffb4ad;
+}
+
+.app-shell .history-table .amount {
+  font-weight: 700;
+  font-size: 15.5px;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.row-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.16s, box-shadow 0.16s, transform 0.16s;
+}
+
+.row-action .icon {
+  color: var(--accent-text);
+}
+
+.row-action:hover {
+  color: var(--accent-text);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.15);
+}
+
+.app-shell .history-table .col-actions {
+  text-align: end;
+}
+
+/* ---------- Page content fades/slides in on each page change ---------- */
+.page-enter {
+  animation: page-in 0.2s ease-out backwards;
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .app-shell .stat-card,
+  .app-shell .ui-btn,
+  .row-action {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .page-enter {
+    animation: none !important;
+  }
+}

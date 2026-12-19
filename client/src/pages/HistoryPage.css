@@ -4,13 +4,13 @@
 
 .filters-grid {
   display: grid;
-  grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(150px, 1.2fr)) repeat(2, minmax(110px, 1fr));
+  grid-template-columns: minmax(190px, 2fr) repeat(2, minmax(185px, 1.3fr)) repeat(2, minmax(120px, 1fr));
   gap: 14px;
   align-items: start;
 }
 
 .filters-grid.with-user {
-  grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(150px, 1.2fr)) repeat(3, minmax(110px, 1fr));
+  grid-template-columns: minmax(170px, 1.6fr) repeat(2, minmax(185px, 1.3fr)) repeat(3, minmax(120px, 1fr));
 }
 
 .search-input {

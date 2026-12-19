@@ -13,6 +13,19 @@ import './HistoryPage.css';
 const t = ps.history;
 const CURRENCY_CODES = ['AFN', 'USD', 'PKR'];
 
+// Small round currency mark (inline SVG). "Rs" is used for the rupee so no special font is needed.
+const CURRENCY_SYMBOL = { AFN: '؋', USD: '$', PKR: 'Rs' };
+function CurrencyGlyph({ code }) {
+  const sym = CURRENCY_SYMBOL[code];
+  return (
+    <svg viewBox="0 0 40 40" width="40" height="40" className="currency-glyph" aria-hidden="true" focusable="false">
+      <circle cx="20" cy="20" r="19" className="currency-glyph-bg" />
+      <circle cx="20" cy="20" r="14.5" className="currency-glyph-ring" />
+      <text x="20" y={code === 'AFN' ? 26.5 : 25.5} textAnchor="middle" className="currency-glyph-text" fontSize={sym.length > 1 ? 13 : 18}>{sym}</text>
+    </svg>
+  );
+}
+
 export function StatusPill({ status }) {
   return status === 'voided'
     ? <span className="pill pill-voided">{ps.status.voided}</span>
@@ -73,6 +86,9 @@ export default function HistoryPage() {
     const s = onlyVoided ? null : (summary || []).find((x) => x.currency === code);
     return { currency: code, count: s?.count ?? 0, totalAmount: s?.totalAmount ?? 0, totalCommission: s?.totalCommission ?? 0 };
   });
+  // The currency with the most valid receipts gets a highlighted card (first one wins a tie; none if all 0).
+  const maxCount = Math.max(...stats.map((x) => x.count));
+  const leading = maxCount > 0 ? stats.find((x) => x.count === maxCount).currency : null;
 
   return (
     <div className="page history-page" dir="rtl" lang="ps">
@@ -112,26 +128,35 @@ export default function HistoryPage() {
           </div>
           <div className="ui-field">
             <label className="field-label-ui" htmlFor="f-currency">{t.currency}</label>
-            <select id="f-currency" className="select" value={currency} onChange={(e) => change(setCurrency)(e.target.value)}>
-              <option value="">{ps.common.all}</option>
-              {CURRENCY_CODES.map((c) => <option key={c} value={c}>{t.currencies[c]}</option>)}
-            </select>
+            <div className="select-with-icon">
+              <Icon name="coins" size={18} />
+              <select id="f-currency" className="select" value={currency} onChange={(e) => change(setCurrency)(e.target.value)}>
+                <option value="">{ps.common.all}</option>
+                {CURRENCY_CODES.map((c) => <option key={c} value={c}>{t.currencies[c]}</option>)}
+              </select>
+            </div>
           </div>
           <div className="ui-field">
             <label className="field-label-ui" htmlFor="f-status">{t.status}</label>
-            <select id="f-status" className="select" value={status} onChange={(e) => change(setStatus)(e.target.value)}>
-              <option value="">{ps.common.all}</option>
-              <option value="issued">{t.statuses.issued}</option>
-              <option value="voided">{t.statuses.voided}</option>
-            </select>
+            <div className="select-with-icon">
+              <Icon name="filter" size={18} />
+              <select id="f-status" className="select" value={status} onChange={(e) => change(setStatus)(e.target.value)}>
+                <option value="">{ps.common.all}</option>
+                <option value="issued">{t.statuses.issued}</option>
+                <option value="voided">{t.statuses.voided}</option>
+              </select>
+            </div>
           </div>
           {isAdmin && (
             <div className="ui-field">
               <label className="field-label-ui" htmlFor="f-user">{t.user}</label>
-              <select id="f-user" className="select" value={userId} onChange={(e) => change(setUserId)(e.target.value)}>
-                <option value="">{ps.common.all}</option>
-                {(users || []).map((u) => <option key={u._id} value={u._id}>{u.name} ({u.code})</option>)}
-              </select>
+              <div className="select-with-icon">
+                <Icon name="user" size={18} />
+                <select id="f-user" className="select" value={userId} onChange={(e) => change(setUserId)(e.target.value)}>
+                  <option value="">{ps.common.all}</option>
+                  {(users || []).map((u) => <option key={u._id} value={u._id}>{u.name} ({u.code})</option>)}
+                </select>
+              </div>
             </div>
           )}
         </div>
@@ -140,10 +165,16 @@ export default function HistoryPage() {
       <section className="totals" aria-label={t.totalsLabel}>
         <div className="stat-grid" data-testid="stat-cards">
           {stats.map((s) => (
-            <div key={s.currency} className="card stat-card" data-currency={s.currency} data-testid={`stat-${s.currency}`}>
+            <div
+              key={s.currency}
+              className={`card stat-card ${s.currency === leading ? 'is-leading' : ''}`}
+              data-currency={s.currency}
+              data-testid={`stat-${s.currency}`}
+            >
               <div className="stat-head">
-                <span className="stat-code">{s.currency}</span>
+                <CurrencyGlyph code={s.currency} />
                 <span className="stat-label">{t.currencies[s.currency]}</span>
+                <span className="stat-code">{s.currency}</span>
               </div>
               <div className="stat-caption">{t.validTotal}</div>
               <div className="stat-amount num">{fromMinor(s.totalAmount, s.currency)}</div>
@@ -173,6 +204,7 @@ export default function HistoryPage() {
                   <th>{t.colReceiver}</th>
                   <th className="col-num">{t.colAmount}</th>
                   <th>{t.colStatus}</th>
+                  <th className="col-actions">{t.colActions}</th>
                 </tr>
               </thead>
               <tbody>
@@ -202,6 +234,18 @@ export default function HistoryPage() {
                       <span className="amount num">{fromMinor(r.amountMinor, r.currency)}</span>
                     </td>
                     <td data-label={t.colStatus}><StatusPill status={r.status} /></td>
+                    <td data-label={t.colActions} className="col-actions">
+                      <span className="row-actions">
+                        <Link to={`/receipts/${r._id}`} className="row-action" aria-label={`${t.view}: ${r.receiptNo}`}>
+                          <Icon name="eye" size={17} />
+                          <span>{t.view}</span>
+                        </Link>
+                        <Link to={`/receipts/${r._id}?print=1`} className="row-action" aria-label={`${ps.receipt.print}: ${r.receiptNo}`}>
+                          <Icon name="printer" size={17} />
+                          <span>{ps.receipt.print}</span>
+                        </Link>
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

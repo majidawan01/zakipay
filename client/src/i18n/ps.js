@@ -90,6 +90,8 @@ export const ps = {
     colReceiver: 'اخیستونکی',
     colAmount: 'مقدار',
     colStatus: 'حالت',
+    colActions: 'عملیات',
+    view: 'کتل', // NEW: row action "view" (opens the receipt)
     empty: 'هیڅ رسید ونه موندل شو',
     networkError: 'د شبکې تېروتنه',
     prev: 'مخکینی',

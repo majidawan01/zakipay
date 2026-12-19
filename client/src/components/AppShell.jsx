@@ -109,7 +109,7 @@ export default function AppShell() {
               ref={i === 0 ? firstLink : undefined}
               className={({ isActive }) => `nav-item ${isActive ? 'is-active' : ''}`}
             >
-              <Icon name={item.icon} />
+              <Icon name={item.icon} size={22} />
               <span>{item.label}</span>
             </NavLink>
           ))}
@@ -120,7 +120,7 @@ export default function AppShell() {
             <span className="avatar" aria-hidden="true">{(user?.name || '?').trim().charAt(0)}</span>
             <div className="sidebar-user-text">
               <div className="sidebar-user-name">{user?.name}</div>
-              <div className="sidebar-user-role">{ps.user.roles[user?.role] || user?.role}</div>
+              <div className="sidebar-user-role"><span className="role-chip">{ps.user.roles[user?.role] || user?.role}</span></div>
             </div>
           </div>
           <button type="button" className="ui-btn ui-btn-secondary ui-btn-block logout-btn" onClick={logout}>
@@ -161,7 +161,10 @@ export default function AppShell() {
         </header>
 
         <main className="app-content">
-          <Outlet />
+          {/* Keyed by page: each page change fades/slides in (off with reduced motion). */}
+          <div className="page-enter" key={location.pathname}>
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

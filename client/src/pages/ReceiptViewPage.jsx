@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import { fromMinor } from '../lib/money';
@@ -14,6 +14,7 @@ import './ReceiptViewPage.css';
 export default function ReceiptViewPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const toast = useToast();
   const [receipt, setReceipt] = useState(null);
@@ -80,6 +81,18 @@ export default function ReceiptViewPage() {
       setVoiding(false);
     }
   }
+
+  // Opened from the History "print" action (?print=1): print once the receipt is on screen, then drop
+  // the parameter so a reload does not print again.
+  const printRequested = searchParams.get('print') === '1';
+  useEffect(() => {
+    if (!printRequested || !receipt) return undefined;
+    const timer = setTimeout(() => {
+      window.print();
+      setSearchParams({}, { replace: true });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [printRequested, receipt, setSearchParams]);
 
   if (loading) {
     return <div className="loading-state" dir="rtl" lang="ps">{ps.common.loading}</div>;

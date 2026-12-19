@@ -98,4 +98,35 @@ describe('HistoryPage', () => {
     renderPage();
     expect(await screen.findByText('2026-12-04')).toBeInTheDocument();
   });
+
+  it('highlights the card of the currency with the most valid receipts', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('stat-AFN')).toHaveTextContent('3,800.50 AFN'));
+    expect(screen.getByTestId('stat-AFN')).toHaveClass('is-leading');
+    expect(screen.getByTestId('stat-USD')).not.toHaveClass('is-leading');
+    expect(screen.getByTestId('stat-PKR')).not.toHaveClass('is-leading');
+  });
+
+  it('highlights no card when there are no valid receipts at all', async () => {
+    apiModule.api.getReceiptSummary.mockResolvedValue([]);
+    renderPage();
+    await screen.findByText('DM1-000001');
+    await waitFor(() => expect(apiModule.api.getReceiptSummary).toHaveBeenCalled());
+    expect(document.querySelectorAll('.stat-card.is-leading')).toHaveLength(0);
+  });
+
+  it('each row has View and Print actions that open the receipt', async () => {
+    renderPage();
+    await screen.findByText('DM1-000001');
+    expect(screen.getByRole('link', { name: 'کتل: DM1-000001' })).toHaveAttribute('href', '/receipts/r1');
+    expect(screen.getByRole('link', { name: 'چاپ: DM1-000001' })).toHaveAttribute('href', '/receipts/r1?print=1');
+    expect(screen.getByRole('link', { name: 'چاپ: DM1-000002' })).toHaveAttribute('href', '/receipts/r2?print=1');
+  });
+
+  it('status shows only the two states, as a dot plus label', async () => {
+    renderPage();
+    await screen.findByText('DM1-000001');
+    const labels = [...document.querySelectorAll('.history-table .pill')].map((p) => p.textContent);
+    expect(labels).toEqual(['صادر', 'باطل']);
+  });
 });

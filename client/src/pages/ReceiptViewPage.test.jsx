@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ToastProvider } from '../components/Toast';
 import ReceiptViewPage from './ReceiptViewPage';
@@ -70,5 +70,34 @@ describe('ReceiptViewPage', () => {
     apiModule.api.getReceipt.mockResolvedValue({ ...RECEIPT, status: 'voided', voidReason: 'ډیمو' });
     renderPage();
     expect(await screen.findByRole('link', { name: 'بیا صادرول' })).toHaveAttribute('href', '/?reissue=r1');
+  });
+
+  it('opened from the History print action (?print=1) it prints once the receipt is loaded', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    auth.user = { id: 'o1', role: 'operator' };
+    apiModule.api.getReceipt.mockResolvedValue(RECEIPT);
+    render(
+      <ToastProvider>
+        <MemoryRouter initialEntries={['/receipts/r1?print=1']}>
+          <Routes><Route path="/receipts/:id" element={<ReceiptViewPage />} /></Routes>
+        </MemoryRouter>
+      </ToastProvider>,
+    );
+    await screen.findByDisplayValue('2026-12-04');
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1), { timeout: 2000 });
+    await act(async () => { await new Promise((r) => setTimeout(r, 400)); });
+    expect(print).toHaveBeenCalledTimes(1); // only once, even after the parameter is removed
+    print.mockRestore();
+  });
+
+  it('does not print when opened normally', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    auth.user = { id: 'o1', role: 'operator' };
+    apiModule.api.getReceipt.mockResolvedValue(RECEIPT);
+    renderPage();
+    await screen.findByDisplayValue('2026-12-04');
+    await new Promise((r) => setTimeout(r, 400));
+    expect(print).not.toHaveBeenCalled();
+    print.mockRestore();
   });
 });

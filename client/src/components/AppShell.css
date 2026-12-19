@@ -165,7 +165,6 @@
   padding: 8px 28px;
   background: var(--header-bg);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(6px);
 }
 
 .menu-button,

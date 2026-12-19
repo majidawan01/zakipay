@@ -11,6 +11,7 @@ import NewReceiptPage from './pages/NewReceiptPage';
 import ReceiptViewPage from './pages/ReceiptViewPage';
 import HistoryPage from './pages/HistoryPage';
 import './styles/ui.css';
+import './styles/polish.css';
 
 const queryClient = new QueryClient();
 

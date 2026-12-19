@@ -30,22 +30,16 @@ describe('theme', () => {
     vi.restoreAllMocks();
   });
 
-  it('first visit follows the system preference (dark)', async () => {
-    mockSystem(true);
+  it('first visit starts in Dark, whatever the system preference says', async () => {
+    mockSystem(false);
     const t = await load();
     t.initTheme();
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(t.currentTheme()).toBe('dark');
+    expect(t.DEFAULT_THEME).toBe('dark');
   });
 
-  it('first visit follows the system preference (light)', async () => {
-    mockSystem(false);
-    const t = await load();
-    t.initTheme();
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-  });
-
-  it('a saved choice wins over the system preference', async () => {
+  it('a saved choice wins over the default', async () => {
     mockSystem(true);
     localStorage.setItem(KEY, 'light');
     const t = await load();
@@ -62,11 +56,11 @@ describe('theme', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
-  it('ignores a broken saved value', async () => {
+  it('ignores a broken saved value (falls back to Dark)', async () => {
     mockSystem(false);
     localStorage.setItem(KEY, 'purple');
     const t = await load();
-    expect(t.currentTheme()).toBe('light');
+    expect(t.currentTheme()).toBe('dark');
   });
 
   it('still switches when localStorage cannot be used (private mode)', async () => {

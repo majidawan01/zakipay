@@ -41,6 +41,12 @@ describe('AppShell', () => {
     expect(nav().getByRole('link', { name: 'کارونکي' })).toHaveAttribute('href', '/users');
   });
 
+  it('shows the role as a chip in the user block', () => {
+    auth.user = { id: '2', name: 'ډیمو مدیر', role: 'admin' };
+    renderShell();
+    expect(nav().getByText('اډمین')).toHaveClass('role-chip');
+  });
+
   it('shows the user name, the role and a Logout button that logs out', () => {
     auth.user = { id: '2', name: 'ډیمو مدیر', role: 'admin' };
     renderShell();
@@ -98,7 +104,15 @@ describe('theme toggle', () => {
     document.documentElement.setAttribute('data-theme', 'light');
   });
 
+  it('starts in Dark on a first visit (nothing saved)', () => {
+    localStorage.clear();
+    auth.user = { id: '1', name: 'x', role: 'operator' };
+    renderShell();
+    expect(screen.getByTestId('theme-toggle')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('switches light/dark, remembers the choice, and shows the right icon state', () => {
+    localStorage.setItem('zakipay-theme', 'light');
     auth.user = { id: '1', name: 'x', role: 'operator' };
     renderShell();
     const toggle = screen.getByTestId('theme-toggle');
