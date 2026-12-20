@@ -1,30 +1,109 @@
-.review-card {
-  max-width: 760px;
+/* Review step: summary + actions beside a read-only preview of the paper receipt (screen only).
+   Phones and tablets: one column, action bar sticky at the bottom. */
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'summary'
+    'preview'
+    'actions';
+  gap: 20px;
 }
 
-.review-highlight {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+.review-layout > .card.card {
+  margin: 0;
+}
+
+.review-summary { grid-area: summary; min-width: 0; }
+.review-preview { grid-area: preview; min-width: 0; }
+.review-actions { grid-area: actions; min-width: 0; }
+
+@media screen and (min-width: 1024px) {
+  .review-layout {
+    /* RTL: the first column (summary) is on the right. */
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 1.55fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'summary preview'
+      'actions preview';
+    align-items: start;
+  }
+}
+
+.review-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.review-section-title .icon,
+.review-section-title svg {
+  color: var(--accent-text);
+  flex: none;
+}
+
+/* ---------- Summary ---------- */
+.review-summary {
+  display: flex;
+  flex-direction: column;
   gap: 16px;
+}
+
+.review-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--green-soft);
   border: 1px solid var(--green-soft-2);
 }
 
-.review-highlight-item {
+.review-hero-amount {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }
 
 .review-amount {
-  font-size: 32px;
+  font-size: clamp(30px, 2.6vw, 40px);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
   color: var(--accent-text);
-  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, var(--line));
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.review-currency-code {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+}
+
+.review-words-label {
+  margin-top: 10px;
 }
 
 .review-words {
@@ -36,14 +115,15 @@
 }
 
 .review-list {
-  margin-top: 12px;
+  margin: 0;
 }
 
 .review-row {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
+  grid-template-columns: minmax(110px, 0.9fr) minmax(0, 1.4fr);
+  align-items: baseline;
   gap: 12px;
-  padding: 10px 2px;
+  padding: 11px 2px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -58,26 +138,149 @@
 }
 
 .review-value {
+  margin: 0;
   font-size: 16px;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
-.review-error {
-  margin-top: 14px;
+.review-value.num {
+  text-align: right;
 }
 
+.review-commission {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+}
+
+/* ---------- Preview ---------- */
+.review-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+}
+
+.review-preview-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.review-sheet-wrap {
+  min-width: 0;
+}
+
+/* The preview column is narrower than the paper (beside the summary, or on a tablet): each label
+   sits above its value so the two-column rows fit at full text size. Phones use the paper's own
+   one-column rules. Preview only: the saved receipt and the print are unchanged. */
+@media screen and (min-width: 601px) {
+  .review-preview .receipt-sheet {
+    padding: 0 8mm 8mm;
+  }
+
+  .review-preview .receipt-sheet .green-bar {
+    margin-inline: -8mm;
+  }
+
+  .review-preview .receipt-sheet .field-row {
+    gap: 6mm;
+  }
+
+  .review-preview .receipt-sheet .field,
+  .review-preview .receipt-sheet .money-field,
+  .review-preview .receipt-sheet .words-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .review-preview .receipt-sheet .field-label {
+    white-space: normal;
+  }
+
+  .review-preview .receipt-sheet .field-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .review-preview .receipt-sheet .money-row {
+    gap: 3mm 6mm;
+  }
+
+  .review-preview .receipt-sheet .amount-field {
+    flex: 1 1 100%;
+  }
+
+  .review-preview .receipt-sheet .currency-field {
+    flex: 1 1 auto;
+  }
+
+  .review-preview .receipt-sheet .commission-field {
+    flex: 1 1 140px;
+  }
+}
+
+/* ---------- Actions ---------- */
 .review-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-error {
+  margin: 0;
+}
+
+.review-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
 }
 
-@media (max-width: 600px) {
-  .review-highlight {
-    grid-template-columns: minmax(0, 1fr);
+.review-buttons .ui-btn {
+  min-height: 48px;
+}
+
+.review-save {
+  flex: 1 1 180px;
+  min-height: 52px !important;
+  padding-inline: 22px;
+}
+
+.review-back {
+  flex: 0 1 auto;
+}
+
+/* One column: keep Save and Back in reach at the bottom of the screen while scrolling. */
+@media screen and (max-width: 1023px) {
+  .review-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin-inline: -14px;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -10px 24px -18px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media screen and (min-width: 901px) and (max-width: 1023px) {
+  .review-actions {
+    margin-inline: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .review-preview-head {
+    padding: 8px 16px 0;
   }
 
   .review-row {
@@ -85,7 +288,8 @@
     gap: 2px;
   }
 
-  .review-actions .ui-btn {
+  .review-save,
+  .review-back {
     flex: 1 1 100%;
   }
 }

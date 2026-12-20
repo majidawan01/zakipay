@@ -178,6 +178,9 @@ function NewReceiptForm() {
           ...formValues,
           amountFormatted: fromMinor(amountMinor, formValues.currency),
           commissionFormatted: fromMinor(commissionMinor, formValues.currency),
+          // Same number formatting as the saved receipt shows (ReceiptViewPage).
+          amountNumber: fromMinor(amountMinor, '').trim(),
+          commissionNumber: fromMinor(commissionMinor, '').trim(),
         }}
         error={error}
         saving={saving}

@@ -129,85 +129,90 @@ export default function ReceiptViewPage() {
         </div>
       </div>
 
-      <div className="action-bar no-print" role="toolbar" aria-label={ps.pages.receipt.title}>
-        <button type="button" className="ui-btn ui-btn-primary" onClick={() => window.print()}>
-          <Icon name="printer" size={18} />
-          <span>{ps.receipt.print}</span>
-        </button>
-        <Link to="/" className="ui-btn ui-btn-secondary">
-          <Icon name="receiptPlus" size={18} />
-          <span>{ps.receipt.newReceipt}</span>
-        </Link>
-        {canVoid && (
-          <button type="button" className="ui-btn ui-btn-danger" onClick={() => { setVoidError(''); setVoidDialogOpen(true); }}>
-            <Icon name="ban" size={18} />
-            <span>{ps.receipt.void}</span>
-          </button>
-        )}
-        {canReissue && (
-          <Link to={`/?reissue=${receipt._id}`} className="ui-btn ui-btn-secondary">
-            <Icon name="reissue" size={18} />
-            <span>{ps.receipt.reissue}</span>
-          </Link>
-        )}
-      </div>
-
-      {isVoided && (
-        <section className="card void-card no-print" aria-label="باطل شوی">
-          <div className="void-grid">
-            <div className="void-item">
-              <span className="void-label">دلیل:</span>
-              <span className="void-value">{receipt.voidReason}</span>
-            </div>
-            <div className="void-item">
-              <span className="void-label">باطل کوونکی:</span>
-              <span className="void-value">{receipt.voidedByName || '—'}</span>
-            </div>
-            <div className="void-item">
-              <span className="void-label">نېټه:</span>
-              <span className="void-value num">{receipt.voidedAt ? formatKabulDateTime(receipt.voidedAt) : ''}</span>
-            </div>
-            {receipt.replacedBy && (
-              <div className="void-item">
-                <span className="void-label">ځایناستی رسید:</span>
-                <Link to={`/receipts/${receipt.replacedBy._id}`} className="receipt-link ltr">
-                  {receipt.replacedBy.receiptNo}
-                </Link>
-              </div>
+      {/* Wide screens: actions and void details beside the receipt; otherwise stacked as before. */}
+      <div className="receipt-view-layout">
+        <div className="receipt-view-side no-print">
+          <div className="action-bar no-print" role="toolbar" aria-label={ps.pages.receipt.title}>
+            <button type="button" className="ui-btn ui-btn-primary" onClick={() => window.print()}>
+              <Icon name="printer" size={18} />
+              <span>{ps.receipt.print}</span>
+            </button>
+            <Link to="/" className="ui-btn ui-btn-secondary">
+              <Icon name="receiptPlus" size={18} />
+              <span>{ps.receipt.newReceipt}</span>
+            </Link>
+            {canVoid && (
+              <button type="button" className="ui-btn ui-btn-danger" onClick={() => { setVoidError(''); setVoidDialogOpen(true); }}>
+                <Icon name="ban" size={18} />
+                <span>{ps.receipt.void}</span>
+              </button>
+            )}
+            {canReissue && (
+              <Link to={`/?reissue=${receipt._id}`} className="ui-btn ui-btn-secondary">
+                <Icon name="reissue" size={18} />
+                <span>{ps.receipt.reissue}</span>
+              </Link>
             )}
           </div>
-        </section>
-      )}
 
-      {receipt.replaces && (
-        <div className="alert alert-info replaces-info no-print">
-          <Icon name="reissue" size={18} />
-          <span>
-            د <Link to={`/receipts/${receipt.replaces._id}`} className="receipt-link ltr">{receipt.replaces.receiptNo}</Link> ځایناستی
-          </span>
+          {isVoided && (
+            <section className="card void-card no-print" aria-label="باطل شوی">
+              <div className="void-grid">
+                <div className="void-item">
+                  <span className="void-label">دلیل:</span>
+                  <span className="void-value">{receipt.voidReason}</span>
+                </div>
+                <div className="void-item">
+                  <span className="void-label">باطل کوونکی:</span>
+                  <span className="void-value">{receipt.voidedByName || '—'}</span>
+                </div>
+                <div className="void-item">
+                  <span className="void-label">نېټه:</span>
+                  <span className="void-value num">{receipt.voidedAt ? formatKabulDateTime(receipt.voidedAt) : ''}</span>
+                </div>
+                {receipt.replacedBy && (
+                  <div className="void-item">
+                    <span className="void-label">ځایناستی رسید:</span>
+                    <Link to={`/receipts/${receipt.replacedBy._id}`} className="receipt-link ltr">
+                      {receipt.replacedBy.receiptNo}
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {receipt.replaces && (
+            <div className="alert alert-info replaces-info no-print">
+              <Icon name="reissue" size={18} />
+              <span>
+                د <Link to={`/receipts/${receipt.replaces._id}`} className="receipt-link ltr">{receipt.replaces.receiptNo}</Link> ځایناستی
+              </span>
+            </div>
+          )}
         </div>
-      )}
 
-      <section className="card sheet-card">
-        <ReceiptSheet
-          readOnly
-          voided={isVoided}
-          data={{
-            receiptNo: receipt.receiptNo,
-            receiptDate: receipt.receiptDate,
-            senderName: receipt.sender.name,
-            senderPhone: receipt.sender.phone,
-            receiverName: receipt.receiver.name,
-            receiverPhone: receipt.receiver.phone,
-            province: receipt.province,
-            tazkiraNo: receipt.receiver.tazkiraNo || '',
-            amount: fromMinor(receipt.amountMinor, '').replace(/\s+$/, ''),
-            currency: receipt.currency,
-            commission: fromMinor(receipt.commissionMinor, '').replace(/\s+$/, ''),
-            amountInWords: receipt.amountInWords,
-          }}
-        />
-      </section>
+        <section className="card sheet-card">
+          <ReceiptSheet
+            readOnly
+            voided={isVoided}
+            data={{
+              receiptNo: receipt.receiptNo,
+              receiptDate: receipt.receiptDate,
+              senderName: receipt.sender.name,
+              senderPhone: receipt.sender.phone,
+              receiverName: receipt.receiver.name,
+              receiverPhone: receipt.receiver.phone,
+              province: receipt.province,
+              tazkiraNo: receipt.receiver.tazkiraNo || '',
+              amount: fromMinor(receipt.amountMinor, '').replace(/\s+$/, ''),
+              currency: receipt.currency,
+              commission: fromMinor(receipt.commissionMinor, '').replace(/\s+$/, ''),
+              amountInWords: receipt.amountInWords,
+            }}
+          />
+        </section>
+      </div>
 
       {/* Void dialog */}
       {voidDialogOpen && (

@@ -29,6 +29,7 @@ export const ps = {
     newReceipt: { title: 'نوی رسید', description: 'د رسید معلومات ولیکئ، بیا یې وګورئ او خوندي یې کړئ.' }, // description NEW
     reissue: { title: 'بیا صادرول', description: 'د باطل شوي رسید پر ځای سم رسید جوړ کړئ.' }, // description NEW
     review: { title: 'بیاکتنه', description: 'مهرباني وکړئ معلومات وڅیړئ' },
+    reviewParts: { preview: 'د رسید مخکتنه', summary: 'لنډیز' }, // NEW (receipt preview / summary headings)
     receipt: { title: 'رسید', description: 'رسید وګورئ، چاپ یې کړئ یا یې باطل او بیا صادر کړئ.' }, // NEW
     history: { title: 'تاریخچه', description: 'رسیدونه ولټوئ او د هرو اسعارو مجموعه وګورئ.' }, // description NEW
     users: { title: 'کارونکي', description: 'کارونکي جوړ کړئ، فعال یا غیر فعال یې کړئ او پټنوم یې بدل کړئ.' }, // description NEW

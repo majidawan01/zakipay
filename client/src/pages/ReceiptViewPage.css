@@ -63,6 +63,55 @@
   gap: 12px;
 }
 
+/* Wide screens: the actions and void details sit in a column beside the receipt, but only when
+   the paper still has its full width next to it (otherwise the stacked layout above is kept). */
+@media screen {
+  .receipt-view-page {
+    container-type: inline-size;
+    container-name: receipt-view;
+  }
+}
+
+@container receipt-view (min-width: 1110px) {
+  .receipt-view-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .receipt-view-side {
+    position: sticky;
+    top: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .receipt-view-side > * {
+    margin-bottom: 0;
+  }
+
+  .receipt-view-side .action-bar {
+    flex-direction: column;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .receipt-view-side .action-bar .ui-btn {
+    width: 100%;
+    min-height: 46px;
+    justify-content: flex-start;
+  }
+
+  .receipt-view-side .void-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media screen and (max-width: 600px) {
   .action-bar .ui-btn {
     flex: 1 1 calc(50% - 10px);

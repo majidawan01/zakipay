@@ -313,6 +313,12 @@
   .receipt-sheet .field-row {
     gap: 8mm;
   }
+
+  /* Let the read-only inputs shrink instead of running past the paper's edge (tablet widths). */
+  .receipt-sheet .field,
+  .receipt-sheet .field-input {
+    min-width: 0;
+  }
 }
 
 @container sheet (max-width: 560px) {

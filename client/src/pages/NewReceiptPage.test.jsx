@@ -252,3 +252,72 @@ describe('NewReceiptPage date field and toasts', () => {
     expect(apiModule.api.createReceipt.mock.calls[0][0].replacesReceiptId).toBe('v'.repeat(24));
   });
 });
+
+describe('NewReceiptPage review step layout', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  function fillExample() {
+    fillForm();
+    fireEvent.change(getInput('amount'), { target: { value: '5000' } });
+    fireEvent.change(getInput('commission'), { target: { value: '50' } });
+    fireEvent.change(getInput('amountInWords'), { target: { value: 'پنځه زره افغانۍ' } });
+  }
+
+  it('shows the amount hero, the summary rows and a read-only receipt preview, and saves nothing yet', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByText('نوی رسید')).toBeInTheDocument());
+    fillExample();
+    fireEvent.click(screen.getByText('بیاکتنه'));
+    await screen.findByText('خوندي کول');
+
+    const hero = screen.getByTestId('review-hero');
+    expect(hero).toHaveTextContent('5,000');
+    expect(hero).toHaveTextContent('AFN');
+    expect(hero).toHaveTextContent('افغانی');
+    expect(hero).toHaveTextContent('پنځه زره افغانۍ');
+    // commission is shown in the same currency as the amount
+    expect(screen.getByTestId('review-commission').textContent.replace(/\s+/g, '')).toBe('50AFN');
+
+    const summary = document.querySelector('.review-summary');
+    for (const text of ['احمد خان', '0700123456', 'محمد علي', '0700654321', 'کابل', todayKabul(), '—']) {
+      expect(summary).toHaveTextContent(text);
+    }
+
+    // the paper preview carries the same values, cannot be focused or changed, and has no receipt number yet
+    const preview = document.querySelector('.review-preview .receipt-sheet');
+    expect(preview).toBeInTheDocument();
+    expect(preview.closest('[inert]')).not.toBeNull();
+    const values = [...preview.querySelectorAll('input[type=text], input[type=tel]')].map((i) => i.value);
+    expect(values).toEqual(expect.arrayContaining(['', 'احمد خان', '5,000', '50', 'پنځه زره افغانۍ']));
+    expect(preview.querySelector('.currency-box.selected')).toHaveTextContent('افغانی');
+
+    expect(apiModule.api.createReceipt).not.toHaveBeenCalled();
+  });
+
+  it('"back to edit" returns to the form with the typed values kept', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByText('نوی رسید')).toBeInTheDocument());
+    fillExample();
+    fireEvent.click(screen.getByText('بیاکتنه'));
+    fireEvent.click(await screen.findByText('بېرته سمون ته'));
+    expect(getInput('amount')).toHaveValue('5000');
+    expect(getInput('senderName')).toHaveValue('احمد خان');
+    expect(apiModule.api.createReceipt).not.toHaveBeenCalled();
+  });
+
+  it('a double click on Save sends one request', async () => {
+    apiModule.api.createReceipt.mockImplementation(() => new Promise(() => {}));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('نوی رسید')).toBeInTheDocument());
+    fillExample();
+    fireEvent.click(screen.getByText('بیاکتنه'));
+    const save = (await screen.findByText('خوندي کول')).closest('button');
+    fireEvent.click(save);
+    fireEvent.click(save);
+    await waitFor(() => expect(apiModule.api.createReceipt).toHaveBeenCalledTimes(1));
+    expect(save).toBeDisabled();
+    expect(screen.getByText('بېرته سمون ته').closest('button')).toBeDisabled();
+  });
+});

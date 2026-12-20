@@ -40,6 +40,19 @@ describe('ReceiptViewPage', () => {
     expect(screen.queryByRole('button', { name: 'باطلول' })).not.toBeInTheDocument();
   });
 
+  it('keeps the actions in a side column that is not printed, and the receipt sheet outside it', async () => {
+    auth.user = { id: 'o1', role: 'operator' };
+    apiModule.api.getReceipt.mockResolvedValue(RECEIPT);
+    renderPage();
+    await screen.findByDisplayValue('2026-12-04');
+    const side = document.querySelector('.receipt-view-layout > .receipt-view-side');
+    expect(side).toHaveClass('no-print');
+    expect(side).toContainElement(screen.getByRole('button', { name: 'چاپ' }));
+    const sheet = document.querySelector('.receipt-sheet');
+    expect(side).not.toContainElement(sheet);
+    expect(document.querySelector('.receipt-view-layout')).toContainElement(sheet);
+  });
+
   it('admin voids with a reason and gets a success toast', async () => {
     auth.user = { id: 'a1', role: 'admin' };
     apiModule.api.getReceipt.mockResolvedValueOnce(RECEIPT).mockResolvedValue({ ...RECEIPT, status: 'voided', voidReason: 'ډیمو' });
